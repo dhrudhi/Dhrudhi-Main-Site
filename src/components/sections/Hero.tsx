@@ -2,14 +2,13 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
-import { ArrowRight, Play, Download, ChevronDown, Users, TrendingUp, Shield } from 'lucide-react';
-import { heroCounters, apps, stats } from '@/data/apps';
+import { ArrowRight, Play, Download, ChevronDown } from 'lucide-react';
+import { heroCounters, apps } from '@/data/apps';
 import { 
   fadeUp, 
   staggerContainer, 
   buttonPulse, 
   scaleIn,
-  counterUp,
   useReducedMotion 
 } from '@/lib/motion';
 
@@ -415,53 +414,6 @@ export default function Hero() {
         </motion.div>
       </section>
 
-      {/* Animated Counters Section */}
-      <section className="relative -mt-20 z-30 px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl p-8 shadow-2xl"
-          >
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
-              {stats.map((stat, index) => {
-                const icons = [Users, TrendingUp, Shield, Users];
-                const IconComponent = icons[index];
-                
-                return (
-                  <motion.div
-                    key={stat.label}
-                    variants={counterUp}
-                    initial="initial"
-                    whileInView="animate"
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="group"
-                  >
-                    <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-fast">
-                      <IconComponent className="w-8 h-8 text-white" />
-                    </div>
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1, delay: 0.5 + index * 0.1 }}
-                      className="text-3xl font-bold text-white mb-2"
-                    >
-                      {stat.value}{stat.suffix}
-                    </motion.div>
-                    <div className="text-neutral-300 text-sm font-medium uppercase tracking-wider">
-                      {stat.label}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </motion.div>
-        </div>
-      </section>
     </>
   );
 }
