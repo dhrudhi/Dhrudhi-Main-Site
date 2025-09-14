@@ -4,6 +4,7 @@ import Impact from '@/components/sections/Impact';
 import Apps from '@/components/sections/Apps';
 import About from '@/components/sections/About';
 import CreatorCTA from '@/components/sections/CreatorCTA';
+import Testimonials from '@/components/sections/Testimonials';
 import Contact from '@/components/sections/Contact';
 import Footer from '@/components/sections/Footer';
 
@@ -43,6 +44,11 @@ export default function Home() {
         {/* Custom Development Services */}
         <section id="creator-cta" aria-labelledby="creator-heading">
           <CreatorCTA />
+        </section>
+        
+        {/* Testimonials */}
+        <section id="testimonials" aria-labelledby="testimonials-heading">
+          <Testimonials />
         </section>
         
         {/* Contact */}
