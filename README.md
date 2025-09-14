@@ -1,140 +1,145 @@
-# Dhrudhi Labs - Main Business Website
+# Dhrudhi Labs - Next.js Landing Page
 
-> Professional corporate website for Dhrudhi Labs showcasing our innovative mobile applications and services
+A modern, animated, and fully responsive landing page for Dhrudhi Labs built with Next.js, Tailwind CSS, and Framer Motion.
 
-## 🏢 Overview
+## ✨ Features
 
-This is the main business website for Dhrudhi Labs, designed to showcase our company, services, and portfolio of mobile applications. The site serves as the central hub that links to our various app-specific landing pages.
+- **Hero Section**: Fullscreen gradient background with animated particles, typewriter animation, and rotating app mockups
+- **Values Section**: 3D tilt cards showcasing core values (Accessibility, Scalability, Security)
+- **Impact Section**: Animated counters with testimonial carousel
+- **Responsive Design**: Optimized for all device sizes
+- **Accessibility First**: WCAG compliant with reduced motion support
+- **Performance Optimized**: Using Next.js 15, optimized images, and lazy loading
 
-## 🌐 Site Architecture
+## 🚀 Tech Stack
 
-**Main Site Structure:**
-- `dhrudhi.in` - Main business website (this repository)
-- `dhrudhi.in/svarah` - Svarah AAC app (separate repository)
-- `dhrudhi.in/[future-app]` - Future applications (separate repositories)
+- **Framework**: Next.js 15 with TypeScript
+- **Styling**: Tailwind CSS with custom animations
+- **Animations**: Framer Motion for smooth interactions
+- **Icons**: Lucide React
+- **Fonts**: Inter (Google Fonts)
 
-## 📁 Project Structure
+## 📦 Installation
+
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+2. **Start development server**
+   ```bash
+   npm run dev
+   ```
+
+3. **Open your browser**
+   Navigate to [http://localhost:3000](http://localhost:3000)
+
+## 🏗️ Project Structure
 
 ```
-dhrudhi-main-site/
-├── docs/                          # Project documentation
-│   ├── README.md                  # Detailed documentation
-│   ├── CHANGELOG.md               # Version history
-│   ├── CONTRIBUTING.md            # Contribution guidelines
-│   └── DEPLOYMENT.md              # Deployment instructions
-├── src/                           # Source files
-│   ├── pages/                     # HTML pages
-│   │   ├── index.html             # Main landing page
-│   │   ├── about.html             # About company
-│   │   ├── services.html          # Services offered
-│   │   ├── portfolio.html         # App portfolio
-│   │   ├── contact.html           # Contact information
-│   │   └── privacy.html           # Privacy policy
-│   ├── styles/                    # CSS stylesheets
-│   │   ├── main.css               # Main stylesheet
-│   │   ├── components.css         # Component styles
-│   │   └── responsive.css         # Responsive design
-│   ├── scripts/                   # JavaScript files
-│   │   ├── main.js                # Main functionality
-│   │   ├── animations.js          # Page animations
-│   │   └── contact.js             # Contact form handling
-│   └── assets/                    # Static assets
-│       ├── images/                # Image files
-│       │   ├── logo/              # Company logos
-│       │   ├── team/              # Team photos
-│       │   ├── portfolio/         # App screenshots
-│       │   └── graphics/          # Design elements
-│       ├── icons/                 # Icon files
-│       └── videos/                # Video content
-├── config/                        # Configuration files
-│   ├── firebase.json              # Firebase hosting config
-│   └── .firebaserc                # Firebase project config
-├── .github/                       # GitHub workflows
-│   └── workflows/
-│       └── deploy.yml             # Automated deployment
-├── .gitignore                     # Git ignore rules
-├── LICENSE                        # Project license
-└── README.md                      # This file
+src/
+├── app/                    # Next.js 13+ app directory
+│   ├── globals.css        # Global styles
+│   ├── layout.tsx         # Root layout
+│   └── page.tsx           # Homepage
+├── components/
+│   ├── sections/          # Page sections
+│   │   ├── Hero.tsx       # Hero section with animations
+│   │   ├── Values.tsx     # 3D tilt value cards
+│   │   └── Impact.tsx     # Stats and testimonials
+│   └── ui/                # Reusable UI components
+├── data/
+│   └── apps.ts            # App data and testimonials
+├── lib/
+│   └── utils.ts           # Utility functions and animations
+public/
+└── images/                # Static images and assets
 ```
 
-## 🎯 Website Sections
+## 🎨 Customization
 
-### Main Landing Page
-- **Hero Section**: Company introduction with mission statement
-- **Services**: Core offerings (Mobile App Development, UI/UX Design, etc.)
-- **Portfolio**: Showcase of current apps with links to their dedicated sites
-- **About**: Company story and team information
-- **Contact**: Get in touch form and information
+### Colors
+Update the color scheme in `tailwind.config.ts`:
 
-### App Portfolio Integration
-Each app gets:
-- **Card on main site**: Brief description with link to dedicated site
-- **Separate subdomain/path**: `dhrudhi.in/[app-name]` for full landing page
-- **Cross-linking**: Easy navigation between main site and app sites
+```typescript
+colors: {
+  primary: {
+    500: '#3b82f6',  // Your primary blue
+    // ... other shades
+  }
+}
+```
 
-## 🛠️ Technology Stack
+### Content
+- **Apps Data**: Edit `src/data/apps.ts` to update app information
+- **Testimonials**: Modify testimonials array in the same file
+- **Stats**: Update the stats array with your metrics
 
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript
-- **Styling**: Modern CSS with custom properties and responsive design
-- **Hosting**: Firebase Hosting with custom domain
-- **CI/CD**: GitHub Actions for automated deployment
-- **Analytics**: Google Analytics integration
+## 🌟 Components Overview
 
-## 🚀 Deployment Strategy
+### Hero Section
+- Animated gradient background with particles
+- Typewriter effect cycling through keywords
+- Floating phone mockup with rotating screenshots
+- Call-to-action buttons with hover effects
 
-### Main Site Deployment
-- **Domain**: `dhrudhi.in` (root domain)
-- **Hosting**: Firebase Hosting
-- **SSL**: Automatic HTTPS via Firebase
-- **CDN**: Global content delivery
+### Values Section
+- 3D tilt cards on hover
+- Gradient icon backgrounds
+- Animated feature lists
+- Staggered entrance animations
 
-### App Integration
-- **Subdirectories**: `/svarah`, `/[future-apps]`
-- **Firebase Rewrites**: Route app paths to respective repositories
-- **Cross-domain**: Maintain consistent branding and navigation
+### Impact Section
+- Animated counter components
+- Testimonial carousel with fade transitions
+- Background blur effects
+- Responsive stat grid
 
-## 📱 Current Applications
+## 📱 Responsive Design
 
-### Svarah AAC App
-- **Description**: Augmentative and Alternative Communication app
-- **Status**: Live - separate repository and deployment
-- **Access**: `dhrudhi.in/svarah`
-- **Repository**: `dhrudhi/Svarah.git`
+The website is fully responsive with breakpoints:
+- **Mobile**: 320px - 768px
+- **Tablet**: 768px - 1024px
+- **Desktop**: 1024px+
+- **Large**: 1280px+
 
-### Future Applications
-- **Placeholder**: Ready for additional apps
-- **Structure**: Each app gets its own repository and subdirectory
-- **Integration**: Automatic portfolio updates
+## ♿ Accessibility
 
-## 🔧 Development Workflow
+- **WCAG 2.1 AA compliant**
+- **Keyboard navigation**
+- **Screen reader support**
+- **Reduced motion support**
+- **High contrast support**
+- **Focus indicators**
 
-### Local Development
-1. Clone the repository
-2. Open `src/pages/index.html` for testing
-3. Use live server for development
-4. Test responsive design across devices
+## 🚀 Deployment
 
-### Adding New Apps
-1. Create separate repository for app landing page
-2. Add app card to main site portfolio section
-3. Configure Firebase rewrites for routing
-4. Update portfolio and navigation
+### Vercel (Recommended)
+1. Push to GitHub
+2. Connect to Vercel
+3. Deploy automatically
 
-### Deployment Process
-- **Automatic**: Push to main branch triggers deployment
-- **Preview**: Pull requests get preview deployments
-- **Production**: Main branch deploys to `dhrudhi.in`
+### Manual Build
+```bash
+npm run build
+npm run start
+```
 
-## 📞 Contact Information
+## 🔧 Development Commands
 
-- **Website**: https://dhrudhi.in
+```bash
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run start        # Start production server
+npm run lint         # Run ESLint
+```
+
+## 📞 Support
+
+For questions or support:
 - **Email**: support@dhrudhi.in
-- **Business**: Dhrudhi Labs - Mobile App Development
-
-## 📄 License
-
-Copyright © 2025 Dhrudhi Labs - All Rights Reserved
+- **Website**: [dhrudhi.in](https://dhrudhi.in)
 
 ---
 
-**Building innovative mobile solutions that make a difference** 🚀
+Built with ❤️ by the Dhrudhi Labs team
