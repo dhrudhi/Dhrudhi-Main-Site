@@ -127,12 +127,12 @@ export default function About() {
               key={index}
               variants={scaleIn}
               transition={{ delay: index * 0.1 }}
-              className="text-center p-6 bg-white/90 backdrop-blur-lg rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 group border border-white/50 hover:scale-105"
+              className="text-center p-6 bg-white/95 backdrop-blur-lg rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 group border border-white/70 hover:scale-105"
             >
               <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg">
                 <stat.icon className="w-8 h-8 text-white" />
               </div>
-              <div className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-teal-600 to-orange-500 mb-2">{stat.number}</div>
+              <div className="text-3xl font-bold text-slate-800 mb-2">{stat.number}</div>
               <div className="text-slate-700 font-semibold">{stat.label}</div>
             </motion.div>
           ))}
@@ -148,11 +148,11 @@ export default function About() {
             viewport={{ once: true }}
             className="space-y-6"
           >
-            <h3 className="text-3xl font-bold text-slate-900 mb-6">
+            <h3 className="text-3xl font-bold text-white mb-6">
               The Story Behind Dhrudhi Labs
             </h3>
             
-            <div className="prose prose-lg text-slate-600 space-y-4">
+            <div className="prose prose-lg text-white space-y-4">
               <p>
                 Founded with a vision to make technology truly inclusive, Dhrudhi Labs emerged 
                 from a deep understanding of the challenges faced by individuals with disabilities 
@@ -177,7 +177,7 @@ export default function About() {
               variants={buttonPulse}
               whileHover="hover"
               whileTap="tap"
-              className="inline-flex items-center gap-2 text-teal-600 hover:text-teal-700 font-semibold group bg-teal-50/50 hover:bg-teal-50 px-4 py-2 rounded-xl transition-all duration-300"
+              className="inline-flex items-center gap-2 text-teal-300 hover:text-teal-200 font-semibold group bg-white/20 hover:bg-white/30 px-4 py-2 rounded-xl transition-all duration-300"
             >
               Learn about our process
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -192,7 +192,7 @@ export default function About() {
             viewport={{ once: true }}
             className="space-y-8"
           >
-            <h3 className="text-3xl font-bold text-slate-900 mb-6">
+            <h3 className="text-3xl font-bold text-white mb-6">
               Our Core Values
             </h3>
             
@@ -204,13 +204,13 @@ export default function About() {
                 whileInView="animate"
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15 }}
-                className="flex gap-4 p-6 bg-white/90 backdrop-blur-lg rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 group border border-white/50 hover:scale-[1.02]"
+                className="flex gap-4 p-6 bg-white/95 backdrop-blur-lg rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 group border border-white/70 hover:scale-[1.02]"
               >
                 <div className="w-12 h-12 bg-gradient-to-br from-teal-500 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
                   <value.icon className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h4 className="text-xl font-semibold text-slate-900 mb-2">{value.title}</h4>
+                  <h4 className="text-xl font-semibold text-slate-800 mb-2">{value.title}</h4>
                   <p className="text-slate-600 leading-relaxed">{value.description}</p>
                 </div>
               </motion.div>
@@ -228,14 +228,14 @@ export default function About() {
         >
           <motion.h3 
             variants={fadeUp}
-            className="text-3xl font-bold text-slate-900 text-center mb-12"
+            className="text-3xl font-bold text-white text-center mb-12"
           >
             Our Journey
           </motion.h3>
           
           <div className="relative">
             {/* Enhanced Timeline Line with animated gradient fill */}
-            <div className="absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 bg-slate-200 rounded-full" />
+            <div className="absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 bg-white/30 rounded-full" />
             <motion.div 
               className="absolute left-1/2 transform -translate-x-1/2 w-1 bg-gradient-to-b from-teal-500 via-orange-400 to-teal-600 rounded-full shadow-lg"
               initial={{ height: 0, top: 0 }}
@@ -275,7 +275,7 @@ export default function About() {
                     {/* Content */}
                     <div className={`w-5/12 ${isEven ? 'text-right pr-10' : 'pl-10'}`}>
                       <motion.div 
-                        className="bg-white/95 backdrop-blur-lg p-8 rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-500 border border-white/50 group relative overflow-hidden"
+                        className="bg-white/95 backdrop-blur-lg p-8 rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-500 border border-white/70 group relative overflow-hidden"
                         whileHover={{ scale: 1.02, y: -5 }}
                         transition={{ type: 'spring', stiffness: 300 }}
                       >
@@ -291,7 +291,7 @@ export default function About() {
                             </span>
                           </div>
                           
-                          <h4 className="text-2xl font-bold text-slate-900 mb-4 group-hover:text-teal-700 transition-colors">
+                          <h4 className="text-2xl font-bold text-slate-800 mb-4 group-hover:text-teal-700 transition-colors">
                             {item.title}
                           </h4>
                           
