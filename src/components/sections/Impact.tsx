@@ -1,160 +1,245 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Star, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react';
 import { stats, testimonials } from '@/data/apps';
-import { animateNumber, fadeInUp } from '@/lib/utils';
+import { 
+  fadeUp, 
+  staggerContainer, 
+  counterUp, 
+  scaleIn,
+  useReducedMotion 
+} from '@/lib/motion';
+
+interface AnimatedCounterProps {
+  end: number;
+  duration?: number;
+  suffix?: string;
+}
+
+const AnimatedCounter: React.FC<AnimatedCounterProps> = ({ 
+  end, 
+  duration = 2000,
+  suffix = '' 
+}) => {
+  const [count, setCount] = useState(0);
+  const [hasAnimated, setHasAnimated] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!hasAnimated && !reduceMotion) {
+      const increment = end / (duration / 16);
+      let current = 0;
+      
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= end) {
+          setCount(end);
+          clearInterval(timer);
+        } else {
+          setCount(Math.floor(current));
+        }
+      }, 16);
+
+      setHasAnimated(true);
+      return () => clearInterval(timer);
+    } else {
+      setCount(end);
+    }
+  }, [end, duration, hasAnimated, reduceMotion]);
+
+  return <span>{count.toLocaleString()}{suffix}</span>;
+};
 
 export default function Impact() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
-  const [hasAnimated, setHasAnimated] = useState(false);
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
 
-  // Auto-scroll testimonials
+  // Auto-rotate testimonials
   useEffect(() => {
+    if (isPaused) return;
+    
     const interval = setInterval(() => {
-      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
+      setCurrentTestimonial((prev) => 
+        prev === testimonials.length - 1 ? 0 : prev + 1
+      );
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
-
-  // Animate counters when in view
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !hasAnimated) {
-          setHasAnimated(true);
-        }
-      },
-      { threshold: 0.3 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [hasAnimated]);
+  }, [isPaused]);
 
   const nextTestimonial = () => {
-    setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
+    setCurrentTestimonial((prev) => 
+      prev === testimonials.length - 1 ? 0 : prev + 1
+    );
   };
 
   const prevTestimonial = () => {
-    setCurrentTestimonial((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+    setCurrentTestimonial((prev) => 
+      prev === 0 ? testimonials.length - 1 : prev - 1
+    );
   };
 
   return (
-    <section ref={sectionRef} className="py-24 bg-gradient-to-br from-slate-900 via-blue-900 to-purple-900 relative overflow-hidden">
-      {/* Background Elements */}
+    <section className="py-20 bg-gradient-to-br from-primary-50/50 via-neutral-25 to-accent-50/30 relative overflow-hidden">
+      {/* Aurora Background Elements */}
       <div className="absolute inset-0">
-        <div className="absolute top-20 left-20 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
+        <div className="absolute top-1/4 left-10 w-80 h-80 bg-teal-glow opacity-10 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-1/4 right-10 w-96 h-96 bg-ember-glow opacity-15 rounded-full blur-3xl animate-pulse" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Stats Section */}
+        {/* Impact Stats */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          variants={staggerContainer}
+          initial="initial"
+          whileInView="animate"
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-20"
+          className="mb-20"
         >
-          <span className="inline-block px-4 py-2 bg-blue-500/20 text-blue-300 rounded-full text-sm font-semibold mb-4 backdrop-blur-sm border border-blue-500/30">
-            Our Impact
-          </span>
-          
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
-            Trusted by{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400">
-              Thousands
+          <motion.div 
+            variants={fadeUp}
+            className="text-center mb-12"
+          >
+            <span className="inline-block px-6 py-3 bg-primary-100/80 backdrop-blur-sm text-primary-800 rounded-full text-sm font-semibold border border-primary-200/50 shadow-lg mb-4">
+              Our Impact
             </span>
-          </h2>
-          
-          <p className="text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
-            Our applications have made a real difference in people's lives, 
-            from enabling communication to simplifying community management.
-          </p>
+            <h2 id="impact-heading" className="text-4xl md:text-5xl font-bold text-brand-deep mb-4">
+              Measurable Results That{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 via-accent-500 to-primary-500">
+                Matter
+              </span>
+            </h2>
+            <p className="text-xl text-brand-deep/70 max-w-3xl mx-auto">
+              Numbers that reflect our commitment to accessibility, innovation, and user satisfaction.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {stats.map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                variants={counterUp}
+                whileInView="animate"
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="group text-center"
+              >
+                <div className="bg-white/80 backdrop-blur-lg rounded-3xl p-6 shadow-xl border border-white/50 group-hover:shadow-2xl transition-all duration-500 group-hover:scale-105">
+                  <div className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-primary-600 to-accent-500 mb-2">
+                    <AnimatedCounter 
+                      end={stat.value} 
+                      suffix={stat.suffix} 
+                    />
+                  </div>
+                  <h3 className="text-lg font-semibold text-brand-deep mb-2">
+                    {stat.label}
+                  </h3>
+                  <p className="text-sm text-brand-deep/60">
+                    {stat.description}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </motion.div>
 
-        {/* Animated Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-20">
-          {stats.map((stat, index) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="text-center"
-            >
-              <div className="relative">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 0.3 + index * 0.1, type: "spring" }}
-                  className="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-xl"
-                >
-                  <AnimatedCounter
-                    value={stat.value}
-                    suffix={stat.suffix}
-                    hasAnimated={hasAnimated}
-                    delay={index * 200}
-                  />
-                </motion.div>
-                
-                <h3 className="text-lg font-semibold text-white mb-2">
-                  {stat.label}
-                </h3>
-                
-                <p className="text-slate-400 text-sm">
-                  {stat.description}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Testimonials Section */}
+        {/* Testimonials Carousel */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          variants={staggerContainer}
+          initial="initial"
+          whileInView="animate"
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="max-w-4xl mx-auto"
+          className="text-center"
         >
-          <div className="text-center mb-12">
-            <h3 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              What Our Users Say
-            </h3>
-            <p className="text-slate-300">
-              Real feedback from the people who use our applications every day
-            </p>
-          </div>
+          <motion.div 
+            variants={fadeUp}
+            className="mb-12"
+          >
+            <span className="inline-block px-6 py-3 bg-accent-100/80 backdrop-blur-sm text-accent-800 rounded-full text-sm font-semibold border border-accent-200/50 shadow-lg mb-4">
+              Testimonials
+            </span>
+            <h2 className="text-4xl md:text-5xl font-bold text-brand-deep mb-4">
+              What Our{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-600 via-primary-500 to-accent-500">
+                Users Say
+              </span>
+            </h2>
+          </motion.div>
 
-          <div className="relative">
-            <div className="flex items-center justify-between mb-8">
+          <div 
+            className="relative max-w-4xl mx-auto"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentTestimonial}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.5 }}
+                className="bg-white/90 backdrop-blur-lg rounded-3xl p-8 md:p-12 shadow-2xl border border-white/50 relative"
+              >
+                {/* Quote Icon */}
+                <div className="absolute top-6 left-6 w-12 h-12 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center">
+                  <Quote className="w-6 h-6 text-white" />
+                </div>
+
+                {/* Rating Stars */}
+                <div className="flex justify-center mb-6 mt-4">
+                  {[...Array(testimonials[currentTestimonial].rating)].map((_, i) => (
+                    <Star key={i} className="w-5 h-5 text-accent-500 fill-current" />
+                  ))}
+                </div>
+
+                {/* Testimonial Content */}
+                <blockquote className="text-xl md:text-2xl text-brand-deep leading-relaxed mb-8 italic">
+                  "{testimonials[currentTestimonial].content}"
+                </blockquote>
+
+                {/* Author Info */}
+                <div className="flex items-center justify-center gap-4">
+                  <div className="w-16 h-16 bg-gradient-to-br from-primary-400 to-accent-400 rounded-full flex items-center justify-center shadow-lg">
+                    <span className="text-white text-xl font-bold">
+                      {testimonials[currentTestimonial].name.charAt(0)}
+                    </span>
+                  </div>
+                  <div className="text-left">
+                    <div className="font-bold text-brand-deep text-lg">
+                      {testimonials[currentTestimonial].name}
+                    </div>
+                    <div className="text-brand-deep/70">
+                      {testimonials[currentTestimonial].role}
+                    </div>
+                    <div className="text-primary-600 text-sm font-medium">
+                      {testimonials[currentTestimonial].company}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Navigation Controls */}
+            <div className="flex items-center justify-center gap-4 mt-8">
               <button
                 onClick={prevTestimonial}
-                className="p-3 bg-white/10 backdrop-blur-sm rounded-full border border-white/20 hover:bg-white/20 transition-all duration-300 text-white hover:scale-110"
+                className="w-12 h-12 bg-white/80 backdrop-blur-sm border border-white/50 rounded-full flex items-center justify-center text-brand-deep hover:bg-primary-50 hover:border-primary-200 transition-all duration-300 shadow-lg hover:shadow-xl"
                 aria-label="Previous testimonial"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
 
-              <div className="flex space-x-2">
+              <div className="flex gap-2">
                 {testimonials.map((_, index) => (
                   <button
                     key={index}
                     onClick={() => setCurrentTestimonial(index)}
                     className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                      index === currentTestimonial 
-                        ? 'bg-blue-400 scale-125' 
-                        : 'bg-white/30 hover:bg-white/50'
+                      index === currentTestimonial
+                        ? 'bg-primary-500 w-8'
+                        : 'bg-brand-deep/20 hover:bg-brand-deep/40'
                     }`}
                     aria-label={`Go to testimonial ${index + 1}`}
                   />
@@ -163,97 +248,15 @@ export default function Impact() {
 
               <button
                 onClick={nextTestimonial}
-                className="p-3 bg-white/10 backdrop-blur-sm rounded-full border border-white/20 hover:bg-white/20 transition-all duration-300 text-white hover:scale-110"
+                className="w-12 h-12 bg-white/80 backdrop-blur-sm border border-white/50 rounded-full flex items-center justify-center text-brand-deep hover:bg-primary-50 hover:border-primary-200 transition-all duration-300 shadow-lg hover:shadow-xl"
                 aria-label="Next testimonial"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
-
-            <div className="relative h-80 overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentTestimonial}
-                  initial={{ opacity: 0, y: 50 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -50 }}
-                  transition={{ duration: 0.5 }}
-                  className="absolute inset-0 flex items-center justify-center"
-                >
-                  <TestimonialCard testimonial={testimonials[currentTestimonial]} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
           </div>
         </motion.div>
       </div>
     </section>
-  );
-}
-
-// Animated Counter Component
-function AnimatedCounter({ 
-  value, 
-  suffix, 
-  hasAnimated, 
-  delay 
-}: { 
-  value: number; 
-  suffix: string; 
-  hasAnimated: boolean; 
-  delay: number;
-}) {
-  const [displayValue, setDisplayValue] = useState(0);
-
-  useEffect(() => {
-    if (hasAnimated) {
-      const timer = setTimeout(() => {
-        animateNumber(0, value, 2000, setDisplayValue);
-      }, delay);
-
-      return () => clearTimeout(timer);
-    }
-  }, [hasAnimated, value, delay]);
-
-  return (
-    <span className="text-white text-lg font-bold">
-      {displayValue.toLocaleString()}{suffix}
-    </span>
-  );
-}
-
-// Testimonial Card Component
-function TestimonialCard({ testimonial }: { testimonial: typeof testimonials[0] }) {
-  return (
-    <div className="relative max-w-3xl mx-auto">
-      <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-3xl p-8 text-center">
-        <Quote className="w-12 h-12 text-blue-400 mx-auto mb-6" />
-        
-        <blockquote className="text-xl text-white mb-8 leading-relaxed">
-          "{testimonial.content}"
-        </blockquote>
-        
-        <div className="flex items-center justify-center space-x-1 mb-6">
-          {[...Array(testimonial.rating)].map((_, i) => (
-            <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
-          ))}
-        </div>
-        
-        <div className="flex items-center justify-center space-x-4">
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
-            {testimonial.name.charAt(0)}
-          </div>
-          
-          <div className="text-left">
-            <h4 className="text-white font-semibold">
-              {testimonial.name}
-            </h4>
-            <p className="text-slate-300 text-sm">
-              {testimonial.role} at {testimonial.company}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }

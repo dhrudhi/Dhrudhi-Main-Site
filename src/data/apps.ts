@@ -6,8 +6,10 @@ export interface App {
   status: 'live' | 'beta' | 'coming-soon';
   category: 'AAC' | 'Finance' | 'Productivity';
   logo: string;
+  image?: string;
   screenshots: string[];
   features: string[];
+  outcomes?: { value: string; metric: string }[];
   downloadLink?: string;
   demoLink?: string;
 }
@@ -21,6 +23,7 @@ export const apps: App[] = [
     status: 'live',
     category: 'AAC',
     logo: '/images/swara-logo.png',
+    image: '/images/swara-preview.webp',
     screenshots: [
       '/images/swara-home.png',
       '/images/swara-grid.png',
@@ -33,6 +36,10 @@ export const apps: App[] = [
       'Accessibility compliant',
       'Multi-language support'
     ],
+    outcomes: [
+      { value: '5K+', metric: 'Users' },
+      { value: '98%', metric: 'Score' }
+    ],
     downloadLink: '#',
     demoLink: '#'
   },
@@ -44,6 +51,7 @@ export const apps: App[] = [
     status: 'beta',
     category: 'Finance',
     logo: '/images/society-logo.png',
+    image: '/images/society-preview.webp',
     screenshots: [
       '/images/society-dashboard.png',
       '/images/society-expenses.png',
@@ -56,6 +64,10 @@ export const apps: App[] = [
       'Payment integration',
       'Maintenance scheduling'
     ],
+    outcomes: [
+      { value: '200+', metric: 'Societies' },
+      { value: '95%', metric: 'Satisfaction' }
+    ],
     demoLink: '#'
   },
   {
@@ -66,6 +78,7 @@ export const apps: App[] = [
     status: 'coming-soon',
     category: 'Productivity',
     logo: '/images/personal-logo.png',
+    image: '/images/personal-preview.webp',
     screenshots: [
       '/images/personal-dashboard.png',
       '/images/personal-health.png',
@@ -77,6 +90,10 @@ export const apps: App[] = [
       'AI insights',
       'Habit formation',
       'Progress analytics'
+    ],
+    outcomes: [
+      { value: '90%', metric: 'Goal Success' },
+      { value: '4.8★', metric: 'Beta Rating' }
     ]
   }
 ];
@@ -135,5 +152,24 @@ export const stats = [
     value: 25,
     suffix: '+',
     description: 'Global reach and accessibility'
+  }
+];
+
+// Hero Section Counters
+export const heroCounters = [
+  {
+    label: 'Active Users',
+    value: '10K+',
+    description: 'People empowered daily'
+  },
+  {
+    label: 'Accessibility Score', 
+    value: '98%',
+    description: 'WCAG compliance rate'
+  },
+  {
+    label: 'Uptime Guarantee',
+    value: '99.9%',
+    description: 'Enterprise reliability'
   }
 ];

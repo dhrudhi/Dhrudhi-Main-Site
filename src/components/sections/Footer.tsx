@@ -13,8 +13,15 @@ import {
   ExternalLink,
   Heart,
   Shield,
-  FileText
+  FileText,
+  Sparkles
 } from 'lucide-react';
+import { 
+  fadeUp, 
+  staggerContainer, 
+  buttonPulse, 
+  scaleIn 
+} from '@/lib/motion';
 
 interface FooterLink {
   name: string;
@@ -70,48 +77,103 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-slate-900 text-white relative overflow-hidden">
-      {/* Background Elements */}
+    <footer className="bg-gradient-to-br from-brand-midnight via-brand-deep to-brand-surface text-white relative overflow-hidden">
+      {/* Aurora Background Elements */}
       <div className="absolute inset-0">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900" />
-        <div className="absolute top-10 right-10 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-aurora-contrast opacity-90" />
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-brand-midnight/95 via-brand-deep/80 to-brand-surface/90" />
+        <div className="absolute top-10 right-10 w-80 h-80 bg-teal-glow opacity-12 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-10 left-10 w-96 h-96 bg-ember-glow opacity-15 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-primary-400/8 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative z-10">
+      {/* Skip to Content Link */}
+      <a 
+        href="#main-content" 
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary-500 text-white px-4 py-2 rounded-lg z-50 focus:outline-none focus:ring-2 focus:ring-primary-400"
+      >
+        Skip to main content
+      </a>
+
+      <div className="relative z-10" id="main-content">
+        {/* Quick CTA Strip */}
+        <div className="bg-gradient-to-r from-accent-500 via-primary-500 to-accent-600 py-4 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-accent-600/90 to-primary-600/90" />
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+              <div>
+                <h3 className="text-xl font-bold text-brand-soft mb-1">Ready to Start Your Project?</h3>
+                <p className="text-brand-soft/90 text-sm">Transform your ideas into accessible, innovative applications.</p>
+              </div>
+              <div className="flex gap-3">
+                <motion.button
+                  variants={buttonPulse}
+                  whileHover="hover"
+                  whileTap="tap"
+                  onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="px-6 py-3 bg-brand-soft text-primary-700 rounded-2xl font-semibold transition-all duration-300 hover:bg-white shadow-lg"
+                >
+                  Start Project
+                </motion.button>
+                <motion.button
+                  variants={buttonPulse}
+                  whileHover="hover"
+                  whileTap="tap"
+                  onClick={() => document.getElementById('apps')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="px-6 py-3 border-2 border-brand-soft/80 text-brand-soft rounded-2xl font-semibold hover:bg-brand-soft hover:text-primary-700 transition-all duration-300"
+                >
+                  View Work
+                </motion.button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Main Footer Content */}
         <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-16 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-12 mb-12">
             {/* Company Info */}
             <div className="lg:col-span-1 space-y-6">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                variants={scaleIn}
+                initial="initial"
+                whileInView="animate"
                 viewport={{ once: true }}
               >
-                <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent mb-4">
-                  Dhrudhi Labs
-                </h3>
-                <p className="text-slate-300 leading-relaxed mb-6">
+                {/* Animated Logo */}
+                <motion.div
+                  initial={{ pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 2, ease: 'easeInOut' }}
+                >
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-primary-300 via-accent-400 to-primary-400 bg-clip-text text-transparent mb-4 flex items-center gap-2">
+                    <Sparkles className="w-6 h-6 text-primary-400" />
+                    Dhrudhi Labs
+                  </h3>
+                </motion.div>
+                <p className="text-brand-soft/85 leading-relaxed mb-6">
                   Building accessible technology that empowers everyone. 
                   We create innovative applications with accessibility at their core.
                 </p>
                 
                 {/* Contact Info */}
-                <div className="space-y-3">
-                  <a 
+                <div className="space-y-4">
+                  <motion.a 
                     href="mailto:support@dhrudhi.in"
-                    className="flex items-center gap-3 text-slate-300 hover:text-blue-400 transition-colors group"
+                    variants={buttonPulse}
+                    whileHover="hover"
+                    className="flex items-center gap-3 text-brand-soft/90 hover:text-primary-300 transition-colors group p-3 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 hover:bg-white/10"
                   >
-                    <Mail className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <Mail className="w-5 h-5 group-hover:scale-110 transition-transform text-primary-400" />
                     support@dhrudhi.in
-                  </a>
-                  <div className="flex items-center gap-3 text-slate-300">
-                    <MapPin className="w-5 h-5" />
+                  </motion.a>
+                  <div className="flex items-center gap-3 text-brand-soft/80 p-3 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+                    <MapPin className="w-5 h-5 text-accent-400" />
                     Serving clients worldwide
                   </div>
-                  <div className="flex items-center gap-3 text-slate-300">
-                    <Shield className="w-5 h-5" />
+                  <div className="flex items-center gap-3 text-brand-soft/80 p-3 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+                    <Shield className="w-5 h-5 text-primary-400" />
                     Enterprise-grade security
                   </div>
                 </div>
@@ -122,26 +184,32 @@ export default function Footer() {
             {Object.entries(footerLinks).map(([category, links], categoryIndex) => (
               <div key={category} className="space-y-6">
                 <motion.h4
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  variants={fadeUp}
+                  initial="initial"
+                  whileInView="animate"
                   viewport={{ once: true }}
                   transition={{ delay: categoryIndex * 0.1 }}
-                  className="text-lg font-semibold text-white"
+                  className="text-lg font-semibold text-brand-soft flex items-center gap-2"
                 >
+                  <div className="w-1 h-6 bg-gradient-to-b from-primary-400 to-accent-400 rounded-full" />
                   {category}
                 </motion.h4>
                 <motion.ul
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  variants={staggerContainer}
+                  initial="initial"
+                  whileInView="animate"
                   viewport={{ once: true }}
-                  transition={{ delay: categoryIndex * 0.1 + 0.1 }}
                   className="space-y-3"
                 >
                   {links.map((link, index) => (
-                    <li key={index}>
+                    <motion.li 
+                      key={index}
+                      variants={fadeUp}
+                      transition={{ delay: index * 0.05 }}
+                    >
                       <a
                         href={link.href}
-                        className="text-slate-300 hover:text-blue-400 transition-colors flex items-center gap-2 group"
+                        className="text-brand-soft/80 hover:text-primary-300 transition-colors flex items-center gap-2 group p-2 rounded-xl hover:bg-white/5"
                         {...(link.external && { 
                           target: '_blank', 
                           rel: 'noopener noreferrer' 
@@ -149,134 +217,110 @@ export default function Footer() {
                       >
                         {link.name}
                         {link.external && (
-                          <ExternalLink className="w-3 h-3 group-hover:scale-110 transition-transform" />
+                          <ExternalLink className="w-3 h-3 group-hover:scale-110 transition-transform text-accent-400" />
                         )}
                       </a>
-                    </li>
+                    </motion.li>
                   ))}
                 </motion.ul>
               </div>
             ))}
           </div>
 
-          {/* Newsletter/CTA Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="border-t border-slate-700 pt-12 mb-12"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-              <div>
-                <h4 className="text-2xl font-bold text-white mb-4">
-                  Ready to Start Your Project?
-                </h4>
-                <p className="text-slate-300 leading-relaxed">
-                  Let's discuss how we can bring your vision to life with 
-                  accessible, innovative technology solutions.
-                </p>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-4 lg:justify-end">
-                <motion.a
-                  href="#contact"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 rounded-2xl font-semibold transition-all duration-300 text-center"
-                >
-                  Get Started
-                </motion.a>
-                <motion.a
-                  href="#apps"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="px-6 py-3 border border-slate-600 hover:border-slate-400 rounded-2xl font-semibold transition-all duration-300 text-center hover:bg-slate-800"
-                >
-                  View Our Work
-                </motion.a>
-              </div>
-            </div>
-          </motion.div>
 
           {/* Bottom Section */}
-          <div className="border-t border-slate-700 pt-8">
-            <div className="flex flex-col lg:flex-row justify-between items-center gap-6">
+          <div className="border-t border-white/10 pt-8">
+            <motion.div
+              variants={staggerContainer}
+              initial="initial"
+              whileInView="animate"
+              viewport={{ once: true }}
+              className="flex flex-col lg:flex-row justify-between items-center gap-6"
+            >
               {/* Copyright */}
               <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-                className="flex items-center gap-2 text-slate-400 text-sm"
+                variants={fadeUp}
+                className="flex items-center gap-2 text-brand-soft/70 text-sm"
               >
                 <span>© 2024 Dhrudhi Labs. Built with</span>
-                <Heart className="w-4 h-4 text-red-400" />
+                <Heart className="w-4 h-4 text-accent-400 animate-pulse" />
                 <span>for accessibility</span>
               </motion.div>
 
               {/* Social Links */}
               <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-                className="flex items-center gap-4"
+                variants={fadeUp}
+                className="flex items-center gap-3"
               >
                 {socialLinks.map((social, index) => (
-                  <a
+                  <motion.a
                     key={index}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`w-10 h-10 bg-slate-800 hover:bg-slate-700 rounded-2xl flex items-center justify-center transition-all duration-300 text-slate-400 ${social.color} group`}
+                    variants={buttonPulse}
+                    whileHover="hover"
+                    whileTap="tap"
+                    className="w-12 h-12 bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 rounded-2xl flex items-center justify-center transition-all duration-300 text-brand-soft/80 hover:text-primary-300 group shadow-lg"
                     aria-label={social.name}
                   >
                     <social.icon className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                  </a>
+                  </motion.a>
                 ))}
               </motion.div>
 
               {/* Accessibility Statement */}
               <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-                className="flex items-center gap-2 text-slate-400 text-sm"
+                variants={fadeUp}
+                className="flex items-center gap-2 text-brand-soft/70 text-sm bg-primary-500/10 backdrop-blur-sm border border-primary-400/20 px-4 py-2 rounded-2xl"
               >
-                <Shield className="w-4 h-4" />
+                <Shield className="w-4 h-4 text-primary-400" />
                 <span>WCAG 2.1 AA Compliant</span>
               </motion.div>
-            </div>
+            </motion.div>
           </div>
         </div>
 
         {/* Scroll to Top Button */}
         <motion.button
           onClick={scrollToTop}
+          variants={buttonPulse}
           initial={{ opacity: 0, scale: 0 }}
           animate={{ opacity: 1, scale: 1 }}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          className="fixed bottom-8 right-8 w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 rounded-full flex items-center justify-center text-white shadow-lg transition-all duration-300 z-50"
+          whileHover="hover"
+          whileTap="tap"
+          className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-400 hover:to-accent-400 rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 z-50 group relative overflow-hidden backdrop-blur-sm border border-white/20"
           aria-label="Scroll to top"
         >
-          <ArrowUp className="w-6 h-6" />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary-400 via-accent-400 to-primary-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full" />
+          <ArrowUp className="w-6 h-6 relative z-10 group-hover:scale-110 transition-transform" />
         </motion.button>
 
         {/* Prominent Support Email */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          variants={fadeUp}
+          initial="initial"
+          whileInView="animate"
           viewport={{ once: true }}
-          className="bg-slate-800 py-4"
+          className="bg-gradient-to-r from-brand-surface via-brand-deep to-brand-surface border-t border-white/5 py-6"
         >
           <div className="max-w-7xl mx-auto px-6 lg:px-8 text-center">
-            <div className="flex items-center justify-center gap-2 text-slate-300">
-              <Mail className="w-5 h-5" />
-              <span className="text-sm">Need help? Contact us at</span>
-              <a 
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 text-brand-soft/90">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-primary-500/20 backdrop-blur-sm border border-primary-400/30 rounded-2xl flex items-center justify-center">
+                  <Mail className="w-4 h-4 text-primary-400" />
+                </div>
+                <span className="text-sm font-medium">Need help? Contact us at</span>
+              </div>
+              <motion.a 
                 href="mailto:support@dhrudhi.in"
-                className="text-blue-400 hover:text-blue-300 font-semibold transition-colors underline decoration-dotted underline-offset-2"
+                variants={buttonPulse}
+                whileHover="hover"
+                whileTap="tap"
+                className="text-primary-300 hover:text-primary-200 font-semibold transition-colors underline decoration-primary-400/50 decoration-2 underline-offset-4 hover:decoration-primary-300 px-3 py-1 rounded-xl hover:bg-white/5"
               >
                 support@dhrudhi.in
-              </a>
+              </motion.a>
             </div>
           </div>
         </motion.div>

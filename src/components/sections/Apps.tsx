@@ -4,7 +4,13 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, Download, Play, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { apps } from '@/data/apps';
-import { fadeInUp, staggerContainer } from '@/lib/utils';
+import { 
+  fadeUp, 
+  staggerContainer, 
+  cardTilt, 
+  buttonPulse, 
+  scaleIn 
+} from '@/lib/motion';
 
 const statusIcons = {
   live: CheckCircle,
@@ -22,8 +28,13 @@ export default function Apps() {
   const [hoveredApp, setHoveredApp] = useState<string | null>(null);
 
   return (
-    <section id="apps" className="py-24 bg-gradient-to-br from-white via-slate-50 to-blue-50">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+    <section id="apps" className="py-24 bg-gradient-to-br from-brand-soft via-neutral-50 to-primary-50/30 relative overflow-hidden">
+      {/* Aurora Background Elements */}
+      <div className="absolute inset-0">
+        <div className="absolute top-20 right-20 w-96 h-96 bg-teal-glow opacity-10 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 left-20 w-80 h-80 bg-ember-glow opacity-15 rounded-full blur-3xl" />
+      </div>
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         <motion.div
           variants={staggerContainer}
           initial="initial"
@@ -32,34 +43,34 @@ export default function Apps() {
           className="text-center mb-16"
         >
           <motion.div
-            variants={fadeInUp}
+            variants={fadeUp}
             className="mb-4"
           >
-            <span className="inline-block px-4 py-2 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
+            <span className="inline-block px-6 py-3 bg-primary-100/80 backdrop-blur-sm text-primary-800 rounded-full text-sm font-semibold border border-primary-200/50 shadow-lg">
               Our Applications
             </span>
           </motion.div>
           
           <motion.h2
-            variants={fadeInUp}
-            className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 mb-6"
+            variants={fadeUp}
+            className="text-4xl md:text-5xl lg:text-6xl font-bold text-brand-deep mb-6"
           >
             Apps that{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 via-accent-500 to-primary-500">
               Make a Difference
             </span>
           </motion.h2>
           
           <motion.p
-            variants={fadeInUp}
-            className="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed"
+            variants={fadeUp}
+            className="text-xl text-brand-deep/80 max-w-3xl mx-auto leading-relaxed"
           >
             From accessibility tools to enterprise solutions, our applications 
             are designed to solve real problems and improve lives.
           </motion.p>
         </motion.div>
 
-        {/* Apps Carousel */}
+        {/* Interactive App Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {apps.map((app, index) => {
             const StatusIcon = statusIcons[app.status];
@@ -67,37 +78,46 @@ export default function Apps() {
             return (
               <motion.div
                 key={app.id}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                variants={scaleIn}
+                initial="initial"
+                whileInView="animate"
                 viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.2 }}
+                transition={{ delay: index * 0.15 }}
                 onHoverStart={() => setHoveredApp(app.id)}
                 onHoverEnd={() => setHoveredApp(null)}
-                className="group relative"
+                className="group relative perspective-1000"
+                style={{ perspective: '1000px' }}
               >
-                <div className="relative h-full bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden">
-                  {/* Flip Animation Container */}
-                  <div className="relative h-96 perspective-1000">
+                <motion.div
+                  variants={cardTilt}
+                  whileHover="hover"
+                  className="relative h-[500px] w-full"
+                >
+                  {/* Card Container */}
+                  <div className="relative h-full w-full transform-style-preserve-3d transition-transform duration-700 hover:duration-500">
+                    
                     {/* Front Side */}
-                    <motion.div
-                      animate={{
-                        rotateY: hoveredApp === app.id ? 180 : 0
-                      }}
-                      transition={{ duration: 0.6 }}
-                      className="absolute inset-0 backface-hidden"
-                      style={{ backfaceVisibility: 'hidden' }}
-                    >
+                    <div className={`absolute inset-0 backface-hidden rounded-3xl bg-gradient-to-br from-white to-neutral-50/80 backdrop-blur-lg border border-white/20 shadow-xl ${
+                      hoveredApp === app.id ? 'transform rotate-y-180' : ''
+                    }`}>
                       <div className="p-8 h-full flex flex-col">
-                        {/* Status Badge */}
+                        {/* Status Badge & Category */}
                         <div className="flex items-center justify-between mb-6">
-                          <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${statusColors[app.status]}`}>
-                            <StatusIcon className="w-4 h-4" />
+                          <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold ${
+                            app.status === 'live' ? 'bg-primary-100 text-primary-700 border border-primary-200' :
+                            app.status === 'beta' ? 'bg-accent-100 text-accent-700 border border-accent-200' :
+                            'bg-neutral-100 text-neutral-600 border border-neutral-200'
+                          }`}>
+                            <StatusIcon className="w-3 h-3" />
                             {app.status === 'coming-soon' ? 'Coming Soon' : app.status.charAt(0).toUpperCase() + app.status.slice(1)}
                           </div>
+                          <span className="text-xs font-medium text-brand-deep/60 bg-neutral-100 px-2 py-1 rounded-full">
+                            {app.category}
+                          </span>
                         </div>
 
-                        {/* App Icon */}
-                        <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        {/* App Icon with Aurora Gradient */}
+                        <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-primary-500 to-accent-500 rounded-3xl shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
                           <span className="text-white text-2xl font-bold">
                             {app.name.charAt(0)}
                           </span>
@@ -105,87 +125,113 @@ export default function Apps() {
 
                         {/* Content */}
                         <div className="text-center flex-1 flex flex-col justify-center">
-                          <h3 className="text-2xl font-bold text-slate-900 mb-2">
+                          <h3 className="text-2xl font-bold text-brand-deep mb-3">
                             {app.name}
                           </h3>
                           
-                          <p className="text-blue-600 font-semibold mb-4">
+                          <p className="text-primary-600 font-semibold mb-4">
                             {app.tagline}
                           </p>
                           
-                          <p className="text-slate-600 leading-relaxed mb-6">
+                          <p className="text-brand-deep/70 leading-relaxed mb-6 text-sm">
                             {app.description}
                           </p>
                         </div>
 
-                        {/* Category */}
-                        <div className="text-center">
-                          <span className="inline-block px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-sm font-medium">
-                            {app.category}
-                          </span>
-                        </div>
+                        {/* Outcomes Preview */}
+                        {app.outcomes && (
+                          <div className="grid grid-cols-2 gap-3 mt-auto">
+                            {app.outcomes.map((outcome, idx) => (
+                              <div key={idx} className="bg-primary-50/50 rounded-xl p-3 text-center border border-primary-100">
+                                <div className="text-primary-600 text-lg font-bold">
+                                  {outcome.value}
+                                </div>
+                                <div className="text-brand-deep/60 text-xs">
+                                  {outcome.metric}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    </motion.div>
+                    </div>
 
                     {/* Back Side */}
-                    <motion.div
-                      animate={{
-                        rotateY: hoveredApp === app.id ? 0 : -180
-                      }}
-                      transition={{ duration: 0.6 }}
-                      className="absolute inset-0 backface-hidden bg-gradient-to-br from-slate-900 to-blue-900"
-                      style={{ 
-                        backfaceVisibility: 'hidden',
-                        transform: 'rotateY(180deg)'
-                      }}
-                    >
+                    <div className={`absolute inset-0 backface-hidden rounded-3xl bg-gradient-to-br from-brand-deep via-brand-surface to-primary-950 border border-primary-800/30 shadow-xl transform rotate-y-180 ${
+                      hoveredApp === app.id ? 'transform rotate-y-0' : ''
+                    }`}>
                       <div className="p-8 h-full flex flex-col text-white">
-                        <h4 className="text-xl font-bold mb-6 text-center">Key Features</h4>
+                        <div className="text-center mb-6">
+                          <h4 className="text-xl font-bold text-primary-200 mb-2">Key Features</h4>
+                          <div className="w-12 h-0.5 bg-gradient-to-r from-primary-400 to-accent-400 mx-auto rounded" />
+                        </div>
                         
-                        <ul className="space-y-3 flex-1 mb-8">
-                          {app.features.map((feature, idx) => (
-                            <li key={idx} className="flex items-start gap-3">
-                              <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0" />
-                              <span className="text-slate-200">{feature}</span>
-                            </li>
+                        <ul className="space-y-4 flex-1 mb-8">
+                          {app.features.slice(0, 4).map((feature, idx) => (
+                            <motion.li 
+                              key={idx} 
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: idx * 0.1 }}
+                              className="flex items-start gap-3"
+                            >
+                              <div className="w-2 h-2 bg-primary-400 rounded-full mt-2 flex-shrink-0" />
+                              <span className="text-primary-100 text-sm">{feature}</span>
+                            </motion.li>
                           ))}
                         </ul>
 
                         {/* Action Buttons */}
                         <div className="space-y-3">
                           {app.downloadLink && (
-                            <button className="w-full py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white font-semibold hover:bg-white/20 transition-all duration-300 flex items-center justify-center gap-2">
+                            <motion.button 
+                              variants={buttonPulse}
+                              whileHover="hover"
+                              whileTap="tap"
+                              className="w-full py-3 bg-primary-600 hover:bg-primary-500 rounded-xl text-white font-semibold transition-all duration-300 flex items-center justify-center gap-2 shadow-lg"
+                            >
                               <Download className="w-4 h-4" />
-                              Download
-                            </button>
+                              Download App
+                            </motion.button>
                           )}
                           
                           {app.demoLink && (
-                            <button className="w-full py-3 bg-blue-500 hover:bg-blue-600 rounded-xl text-white font-semibold transition-all duration-300 flex items-center justify-center gap-2">
+                            <motion.button 
+                              variants={buttonPulse}
+                              whileHover="hover"
+                              whileTap="tap"
+                              className="w-full py-3 bg-accent-500 hover:bg-accent-400 rounded-xl text-white font-semibold transition-all duration-300 flex items-center justify-center gap-2 shadow-lg"
+                            >
                               <Play className="w-4 h-4" />
                               View Demo
-                            </button>
+                            </motion.button>
                           )}
                           
-                          <button className="w-full py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white font-semibold hover:bg-white/20 transition-all duration-300 flex items-center justify-center gap-2">
+                          <motion.button 
+                            variants={buttonPulse}
+                            whileHover="hover"
+                            whileTap="tap"
+                            className="w-full py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white font-semibold hover:bg-white/20 transition-all duration-300 flex items-center justify-center gap-2"
+                          >
                             <ExternalLink className="w-4 h-4" />
                             Learn More
-                          </button>
+                          </motion.button>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   </div>
-                </div>
+                </motion.div>
 
-                {/* Hover Instruction */}
+                {/* Interaction Hint */}
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ 
-                    opacity: hoveredApp === app.id ? 0 : 1 
+                    opacity: hoveredApp === app.id ? 0 : 0.7 
                   }}
-                  className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-slate-500 pointer-events-none"
+                  transition={{ duration: 0.3 }}
+                  className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs text-brand-deep/50 pointer-events-none bg-white/80 backdrop-blur-sm px-3 py-1 rounded-full border border-neutral-200"
                 >
-                  Hover to see features
+                  Hover to explore
                 </motion.div>
               </motion.div>
             );
@@ -194,26 +240,36 @@ export default function Apps() {
 
         {/* Call to Action */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          variants={fadeUp}
+          initial="initial"
+          whileInView="animate"
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className="text-center mt-16"
+          className="text-center mt-20"
         >
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-3xl p-8 text-white">
-            <h3 className="text-2xl md:text-3xl font-bold mb-4">
-              Need a Custom App?
-            </h3>
-            <p className="text-blue-100 mb-6 max-w-2xl mx-auto">
-              We create bespoke applications tailored to your specific needs. 
-              From concept to deployment, we'll bring your vision to life.
-            </p>
-            <button 
-              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              className="px-8 py-4 bg-white text-blue-600 rounded-full font-semibold text-lg hover:bg-blue-50 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-            >
-              Get Started Today
-            </button>
+          <div className="bg-gradient-to-r from-primary-600 via-accent-500 to-primary-600 rounded-3xl p-8 md:p-12 text-white shadow-2xl relative overflow-hidden">
+            {/* Background Pattern */}
+            <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent" />
+            <div className="absolute top-4 right-4 w-32 h-32 bg-accent-400/20 rounded-full blur-2xl" />
+            <div className="absolute bottom-4 left-4 w-24 h-24 bg-primary-400/20 rounded-full blur-xl" />
+            
+            <div className="relative z-10">
+              <h3 className="text-3xl md:text-4xl font-bold mb-4 text-brand-soft">
+                Need a Custom App?
+              </h3>
+              <p className="text-primary-100 mb-8 max-w-2xl mx-auto leading-relaxed">
+                We create bespoke applications tailored to your specific needs. 
+                From concept to deployment, we'll bring your vision to life with accessibility at the core.
+              </p>
+              <motion.button 
+                variants={buttonPulse}
+                whileHover="hover"
+                whileTap="tap"
+                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                className="px-8 py-4 bg-brand-soft text-primary-700 rounded-2xl font-semibold text-lg hover:bg-white transition-all duration-300 shadow-lg"
+              >
+                Get Started Today
+              </motion.button>
+            </div>
           </div>
         </motion.div>
       </div>

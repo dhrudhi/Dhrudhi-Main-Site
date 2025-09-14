@@ -1,9 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, Check, X } from 'lucide-react';
-import { fadeInUp, staggerContainer } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Mail, Phone, MapPin, Send, Check, X, Sparkles } from 'lucide-react';
+import { 
+  fadeUp, 
+  staggerContainer, 
+  buttonPulse, 
+  scaleIn,
+  fadeInLeft,
+  fadeInRight 
+} from '@/lib/motion';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -47,12 +54,13 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-24 bg-gradient-to-br from-slate-900 via-blue-900 to-purple-900 relative overflow-hidden">
-      {/* Background Elements */}
+    <section id="contact" className="py-24 bg-gradient-to-br from-brand-midnight via-brand-deep to-brand-surface relative overflow-hidden">
+      {/* Aurora Background Elements */}
       <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-10 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl animate-pulse-slow" />
-        <div className="absolute bottom-1/4 right-10 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse-slow" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-aurora-hero opacity-80" />
+        <div className="absolute top-1/4 left-10 w-80 h-80 bg-teal-glow opacity-15 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-1/4 right-10 w-96 h-96 bg-ember-glow opacity-20 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-primary-400/10 rounded-full blur-3xl" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
@@ -64,27 +72,28 @@ export default function Contact() {
           className="text-center mb-16"
         >
           <motion.div
-            variants={fadeInUp}
+            variants={fadeUp}
             className="mb-4"
           >
-            <span className="inline-block px-4 py-2 bg-white/10 backdrop-blur-sm text-blue-300 rounded-full text-sm font-semibold border border-white/20">
+            <span className="inline-flex items-center gap-2 px-6 py-3 bg-white/15 backdrop-blur-md text-brand-soft rounded-full text-sm font-semibold border border-white/30 shadow-lg">
+              <Sparkles className="w-4 h-4" />
               Get In Touch
             </span>
           </motion.div>
           
           <motion.h2
-            variants={fadeInUp}
-            className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6"
+            variants={fadeUp}
+            className="text-4xl md:text-5xl lg:text-6xl font-bold text-brand-soft mb-6"
           >
             Let's Build Something{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-200 via-accent-300 to-primary-300">
               Amazing
             </span>
           </motion.h2>
           
           <motion.p
-            variants={fadeInUp}
-            className="text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed"
+            variants={fadeUp}
+            className="text-xl text-brand-soft/90 max-w-3xl mx-auto leading-relaxed"
           >
             Ready to bring your vision to life? Our team of experts is here to help you 
             create accessible, scalable, and innovative applications.
@@ -94,17 +103,17 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Contact Info */}
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            variants={fadeInLeft}
+            initial="initial"
+            whileInView="animate"
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
             className="space-y-8"
           >
             <div>
-              <h3 className="text-2xl font-bold text-white mb-6">
+              <h3 className="text-2xl font-bold text-brand-soft mb-6">
                 Connect With Dhrudhi Labs
               </h3>
-              <p className="text-slate-300 leading-relaxed mb-8">
+              <p className="text-brand-soft/85 leading-relaxed mb-8">
                 Whether you need a custom application, technical consultation, or want to 
                 learn more about our accessibility-first approach, we're here to help.
               </p>
@@ -113,72 +122,75 @@ export default function Contact() {
             {/* Contact Items */}
             <div className="space-y-6">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                variants={scaleIn}
+                initial="initial"
+                whileInView="animate"
                 viewport={{ once: true }}
                 transition={{ delay: 0.2 }}
-                className="flex items-center gap-4 p-4 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10"
+                className="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-lg rounded-3xl border border-white/20 hover:bg-white/15 transition-all duration-300 group shadow-lg"
               >
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 bg-gradient-to-br from-primary-500 to-accent-500 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
                   <Mail className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h4 className="text-white font-semibold">Email Us</h4>
-                  <p className="text-slate-300">support@dhrudhi.in</p>
+                  <h4 className="text-brand-soft font-semibold">Email Us</h4>
+                  <p className="text-brand-soft/80">support@dhrudhi.in</p>
                 </div>
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                variants={scaleIn}
+                initial="initial"
+                whileInView="animate"
                 viewport={{ once: true }}
                 transition={{ delay: 0.3 }}
-                className="flex items-center gap-4 p-4 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10"
+                className="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-lg rounded-3xl border border-white/20 hover:bg-white/15 transition-all duration-300 group shadow-lg"
               >
-                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 bg-gradient-to-br from-accent-400 to-primary-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
                   <Phone className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h4 className="text-white font-semibold">Response Time</h4>
-                  <p className="text-slate-300">Within 24 hours</p>
+                  <h4 className="text-brand-soft font-semibold">Response Time</h4>
+                  <p className="text-brand-soft/80">Within 24 hours</p>
                 </div>
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                variants={scaleIn}
+                initial="initial"
+                whileInView="animate"
                 viewport={{ once: true }}
                 transition={{ delay: 0.4 }}
-                className="flex items-center gap-4 p-4 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10"
+                className="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-lg rounded-3xl border border-white/20 hover:bg-white/15 transition-all duration-300 group shadow-lg"
               >
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 bg-gradient-to-br from-accent-500 to-primary-500 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
                   <MapPin className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h4 className="text-white font-semibold">Global Reach</h4>
-                  <p className="text-slate-300">Serving clients worldwide</p>
+                  <h4 className="text-brand-soft font-semibold">Global Reach</h4>
+                  <p className="text-brand-soft/80">Serving clients worldwide</p>
                 </div>
               </motion.div>
             </div>
 
             {/* Why Choose Us */}
             <div className="mt-12">
-              <h4 className="text-lg font-semibold text-white mb-4">Why Choose Dhrudhi Labs?</h4>
-              <ul className="space-y-2 text-slate-300">
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-green-400 flex-shrink-0" />
+              <h4 className="text-lg font-semibold text-brand-soft mb-4">Why Choose Dhrudhi Labs?</h4>
+              <ul className="space-y-3 text-brand-soft/85">
+                <li className="flex items-center gap-3 p-3 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 hover:bg-white/10 transition-all duration-300">
+                  <Check className="w-5 h-5 text-primary-300 flex-shrink-0" />
                   Accessibility-first development approach
                 </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-green-400 flex-shrink-0" />
+                <li className="flex items-center gap-3 p-3 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 hover:bg-white/10 transition-all duration-300">
+                  <Check className="w-5 h-5 text-primary-300 flex-shrink-0" />
                   Enterprise-grade security and scalability
                 </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-green-400 flex-shrink-0" />
+                <li className="flex items-center gap-3 p-3 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 hover:bg-white/10 transition-all duration-300">
+                  <Check className="w-5 h-5 text-primary-300 flex-shrink-0" />
                   Custom solutions tailored to your needs
                 </li>
-                <li className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-green-400 flex-shrink-0" />
+                <li className="flex items-center gap-3 p-3 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 hover:bg-white/10 transition-all duration-300">
+                  <Check className="w-5 h-5 text-primary-300 flex-shrink-0" />
                   Ongoing support and maintenance
                 </li>
               </ul>
@@ -187,20 +199,24 @@ export default function Contact() {
 
           {/* Contact Form */}
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            variants={fadeInRight}
+            initial="initial"
+            whileInView="animate"
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
           >
-            {/* Glassmorphism Form Container */}
-            <div className="relative p-8 bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl shadow-2xl">
+            {/* Enhanced Glassmorphism Form Container */}
+            <div className="relative p-8 bg-white/15 backdrop-blur-xl border border-white/30 rounded-3xl shadow-2xl">
+              {/* Background Pattern */}
+              <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-white/5 rounded-3xl" />
+              <div className="absolute top-4 right-4 w-24 h-24 bg-primary-400/20 rounded-full blur-2xl" />
+              
               {/* Form Header */}
-              <div className="mb-8">
-                <h3 className="text-2xl font-bold text-white mb-2">Start Your Project</h3>
-                <p className="text-slate-300">Tell us about your project and we'll get back to you soon.</p>
+              <div className="mb-8 relative z-10">
+                <h3 className="text-2xl font-bold text-brand-soft mb-2">Start Your Project</h3>
+                <p className="text-brand-soft/80">Tell us about your project and we'll get back to you soon.</p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
                 {/* Name Field */}
                 <div className="relative">
                   <input
@@ -209,13 +225,13 @@ export default function Contact() {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-300"
+                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-brand-soft placeholder-brand-soft/60 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-300 focus:bg-white/15 hover:bg-white/12 transition-all duration-300 shadow-lg"
                     placeholder="Full Name"
                   />
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: formData.name ? 1 : 0 }}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center shadow-lg"
                   >
                     <Check className="w-4 h-4 text-white" />
                   </motion.div>
@@ -229,13 +245,13 @@ export default function Contact() {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-300"
+                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-brand-soft placeholder-brand-soft/60 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-300 focus:bg-white/15 hover:bg-white/12 transition-all duration-300 shadow-lg"
                     placeholder="Email Address"
                   />
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: formData.email.includes('@') ? 1 : 0 }}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center shadow-lg"
                   >
                     <Check className="w-4 h-4 text-white" />
                   </motion.div>
@@ -248,7 +264,7 @@ export default function Contact() {
                     name="company"
                     value={formData.company}
                     onChange={handleChange}
-                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-300"
+                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-brand-soft placeholder-brand-soft/60 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-300 focus:bg-white/15 hover:bg-white/12 transition-all duration-300 shadow-lg"
                     placeholder="Company Name (Optional)"
                   />
                 </div>
@@ -260,14 +276,14 @@ export default function Contact() {
                     value={formData.projectType}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-300"
+                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-brand-soft focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-300 focus:bg-white/15 hover:bg-white/12 transition-all duration-300 shadow-lg"
                   >
-                    <option value="" disabled className="bg-slate-800">Select Project Type</option>
-                    <option value="custom-app" className="bg-slate-800">Custom App Development</option>
-                    <option value="accessibility-audit" className="bg-slate-800">Accessibility Audit</option>
-                    <option value="technical-consulting" className="bg-slate-800">Technical Consulting</option>
-                    <option value="maintenance" className="bg-slate-800">App Maintenance & Support</option>
-                    <option value="other" className="bg-slate-800">Other</option>
+                    <option value="" disabled className="bg-brand-deep text-brand-soft">Select Project Type</option>
+                    <option value="custom-app" className="bg-brand-deep text-brand-soft">Custom App Development</option>
+                    <option value="accessibility-audit" className="bg-brand-deep text-brand-soft">Accessibility Audit</option>
+                    <option value="technical-consulting" className="bg-brand-deep text-brand-soft">Technical Consulting</option>
+                    <option value="maintenance" className="bg-brand-deep text-brand-soft">App Maintenance & Support</option>
+                    <option value="other" className="bg-brand-deep text-brand-soft">Other</option>
                   </select>
                 </div>
 
@@ -279,7 +295,7 @@ export default function Contact() {
                     onChange={handleChange}
                     required
                     rows={4}
-                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-300 resize-none"
+                    className="w-full px-4 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-brand-soft placeholder-brand-soft/60 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-300 focus:bg-white/15 hover:bg-white/12 transition-all duration-300 resize-none shadow-lg"
                     placeholder="Tell us about your project vision, goals, and requirements..."
                   />
                 </div>
@@ -288,49 +304,70 @@ export default function Contact() {
                 <motion.button
                   type="submit"
                   disabled={isSubmitting}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full py-4 px-6 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 rounded-2xl text-white font-semibold transition-all duration-300 flex items-center justify-center gap-2 shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                  variants={buttonPulse}
+                  whileHover="hover"
+                  whileTap="tap"
+                  className="w-full py-4 px-6 bg-gradient-to-r from-primary-500 to-accent-500 hover:from-primary-400 hover:to-accent-400 rounded-2xl text-brand-soft font-semibold transition-all duration-300 flex items-center justify-center gap-3 shadow-xl disabled:opacity-50 disabled:cursor-not-allowed group relative overflow-hidden"
                 >
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary-400 via-accent-400 to-primary-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   {isSubmitting ? (
                     <>
                       <motion.div
                         animate={{ rotate: 360 }}
                         transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                        className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
+                        className="w-5 h-5 border-2 border-brand-soft/30 border-t-brand-soft rounded-full relative z-10"
                       />
-                      Sending...
+                      <span className="relative z-10">Sending...</span>
                     </>
                   ) : (
                     <>
-                      <Send className="w-5 h-5" />
-                      Send Message
+                      <Send className="w-5 h-5 relative z-10" />
+                      <span className="relative z-10">Send Message</span>
                     </>
                   )}
                 </motion.button>
 
                 {/* Status Messages */}
-                {submitStatus === 'success' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-2 text-green-400 bg-green-400/10 rounded-2xl p-4"
-                  >
-                    <Check className="w-5 h-5" />
-                    Message sent successfully! We'll get back to you soon.
-                  </motion.div>
-                )}
+                <AnimatePresence>
+                  {submitStatus === 'success' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.9 }}
+                      className="flex items-center gap-3 text-primary-200 bg-primary-500/20 backdrop-blur-sm border border-primary-400/30 rounded-3xl p-4 shadow-lg"
+                    >
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{ delay: 0.2, type: 'spring' }}
+                        className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center shadow-lg"
+                      >
+                        <Check className="w-5 h-5 text-white" />
+                      </motion.div>
+                      <div>
+                        <div className="font-semibold">Message sent successfully!</div>
+                        <div className="text-sm text-primary-300">We'll get back to you within 24 hours.</div>
+                      </div>
+                    </motion.div>
+                  )}
 
-                {submitStatus === 'error' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-2 text-red-400 bg-red-400/10 rounded-2xl p-4"
-                  >
-                    <X className="w-5 h-5" />
-                    Something went wrong. Please try again.
-                  </motion.div>
-                )}
+                  {submitStatus === 'error' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.9 }}
+                      className="flex items-center gap-3 text-red-200 bg-red-500/20 backdrop-blur-sm border border-red-400/30 rounded-3xl p-4 shadow-lg"
+                    >
+                      <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center shadow-lg">
+                        <X className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <div className="font-semibold">Something went wrong</div>
+                        <div className="text-sm text-red-300">Please try again or email us directly.</div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </form>
             </div>
           </motion.div>
