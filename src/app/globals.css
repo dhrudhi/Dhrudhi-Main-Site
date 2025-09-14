@@ -123,11 +123,46 @@ body {
   transform: rotateY(0deg);
 }
 
-/* Reduce motion support */
+/* Enhanced 3D Card Performance */
+.card-3d {
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.card-3d-face {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* GPU acceleration for smoother animations */
+.gpu-accelerated {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* Optimized blur effects */
+.backdrop-blur-optimized {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Reduce motion support - Enhanced */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .rotate-y-180,
+  .rotate-y-0 {
+    transform: none !important;
+  }
+  
+  .card-3d {
+    transform-style: flat !important;
   }
 }
