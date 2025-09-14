@@ -46,9 +46,10 @@ export default function Hero() {
   const [mounted, setMounted] = useState(false);
   const [currentKeyword, setCurrentKeyword] = useState(0);
   const [currentAppIndex, setCurrentAppIndex] = useState(0);
-  const [isTyping, setIsTyping] = useState(true);
   const [displayText, setDisplayText] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
   const phoneRef = useRef<HTMLDivElement>(null);
+  const typewriterRef = useRef<NodeJS.Timeout | null>(null);
   
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -56,46 +57,55 @@ export default function Hero() {
   const phoneRotateY = useSpring(mouseX, { stiffness: 60, damping: 25 });
 
   const keywords = ['Accessibility', 'Community', 'Productivity'];
-  const currentKeywordText = keywords[currentKeyword] || 'Accessibility';
   const appScreenshots = apps.map(app => app.screenshots);
 
-  // Enhanced typewriter effect
-  const typeKeyword = useCallback((keyword: string) => {
-    setIsTyping(true);
-    setDisplayText('');
+  // Simple and working typewriter effect
+  const startTypewriter = useCallback(() => {
+    if (typewriterRef.current) {
+      clearTimeout(typewriterRef.current);
+    }
     
-    let currentChar = 0;
-    const typeInterval = setInterval(() => {
-      if (currentChar < keyword.length) {
-        setDisplayText(keyword.slice(0, currentChar + 1));
-        currentChar++;
-      } else {
-        clearInterval(typeInterval);
-        setIsTyping(false);
-        // Wait before starting next word
-        setTimeout(() => {
-          setCurrentKeyword((prev) => (prev + 1) % keywords.length);
-        }, 2000);
-      }
-    }, 100); // Faster typing
-
-    return () => clearInterval(typeInterval);
-  }, [keywords.length]);
+    const currentWord = keywords[currentKeyword];
+    setDisplayText('');
+    setIsTyping(true);
+    
+    // Type each character
+    for (let i = 0; i <= currentWord.length; i++) {
+      setTimeout(() => {
+        if (i === currentWord.length) {
+          setIsTyping(false);
+          // Wait then move to next word
+          typewriterRef.current = setTimeout(() => {
+            setCurrentKeyword((prev) => (prev + 1) % keywords.length);
+          }, 2000);
+        } else {
+          setDisplayText(currentWord.slice(0, i + 1));
+        }
+      }, i * 120);
+    }
+  }, [currentKeyword, keywords]);
 
   useEffect(() => {
     setMounted(true);
     setParticles(generateParticles(40));
-    // Start typewriter immediately
-    setTimeout(() => {
-      typeKeyword(keywords[0]);
-    }, 1000);
-  }, [typeKeyword, keywords]);
+  }, []);
 
+  // Start typewriter when mounted
   useEffect(() => {
-    if (mounted && keywords[currentKeyword]) {
-      typeKeyword(keywords[currentKeyword]);
+    if (mounted) {
+      const timer = setTimeout(() => {
+        startTypewriter();
+      }, 1000);
+      return () => clearTimeout(timer);
     }
-  }, [currentKeyword, mounted, typeKeyword, keywords]);
+  }, [mounted, startTypewriter]);
+  
+  // Restart typewriter when keyword changes
+  useEffect(() => {
+    if (mounted) {
+      startTypewriter();
+    }
+  }, [currentKeyword, mounted, startTypewriter]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -104,6 +114,15 @@ export default function Hero() {
 
     return () => clearInterval(interval);
   }, [appScreenshots.length]);
+  
+  // Cleanup typewriter on unmount
+  useEffect(() => {
+    return () => {
+      if (typewriterRef.current) {
+        clearTimeout(typewriterRef.current);
+      }
+    };
+  }, []);
 
   const handleMouseMove = (event: React.MouseEvent) => {
     if (!phoneRef.current) return;
@@ -235,12 +254,14 @@ export default function Hero() {
               >
                 <span className="mr-2">through</span>
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-200 via-orange-400 to-teal-300 relative font-semibold">
-                  {displayText || currentKeywordText.slice(0, 1)}
-                  <motion.span
-                    className="inline-block w-0.5 h-8 bg-teal-300 ml-1"
-                    animate={{ opacity: [1, 0, 1] }}
-                    transition={{ duration: 0.8, repeat: Infinity }}
-                  />
+                  {displayText || 'Accessibility'}
+                  {(isTyping || !displayText) && (
+                    <motion.span
+                      className="inline-block w-0.5 h-8 bg-teal-300 ml-1"
+                      animate={{ opacity: [1, 0, 1] }}
+                      transition={{ duration: 0.8, repeat: Infinity }}
+                    />
+                  )}
                 </span>
               </motion.div>
               
