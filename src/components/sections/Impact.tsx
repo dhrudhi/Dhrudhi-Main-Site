@@ -82,14 +82,14 @@ export default function Impact() {
   };
 
   return (
-    <section className="py-20 bg-gradient-to-br from-primary-50/50 via-neutral-25 to-accent-50/30 relative overflow-hidden">
+    <section className="py-20 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 relative overflow-hidden">
       {/* Aurora Background Elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-10 w-80 h-80 bg-teal-glow opacity-10 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-10 w-96 h-96 bg-ember-glow opacity-15 rounded-full blur-3xl animate-pulse" />
+      <div className="absolute inset-0 z-0">
+        <div className="absolute top-1/4 left-10 w-80 h-80 bg-gradient-to-br from-teal-400/20 to-teal-500/30 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-1/4 right-10 w-96 h-96 bg-gradient-to-br from-orange-400/20 to-orange-500/30 rounded-full blur-3xl animate-pulse" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+      <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-8">
         {/* Impact Stats */}
         <motion.div
           variants={staggerContainer}
@@ -105,13 +105,13 @@ export default function Impact() {
             <span className="inline-block px-6 py-3 bg-primary-100/80 backdrop-blur-sm text-primary-800 rounded-full text-sm font-semibold border border-primary-200/50 shadow-lg mb-4">
               Our Impact
             </span>
-            <h2 id="impact-heading" className="text-4xl md:text-5xl font-bold text-brand-deep mb-4">
+            <h2 id="impact-heading" className="text-4xl md:text-5xl font-bold text-white mb-4">
               Measurable Results That{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 via-accent-500 to-primary-500">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-orange-300 to-teal-200">
                 Matter
               </span>
             </h2>
-            <p className="text-xl text-brand-deep/70 max-w-3xl mx-auto">
+            <p className="text-xl text-white/90 max-w-3xl mx-auto">
               Numbers that reflect our commitment to accessibility, innovation, and user satisfaction.
             </p>
           </motion.div>
@@ -126,17 +126,17 @@ export default function Impact() {
                 transition={{ delay: index * 0.1 }}
                 className="group text-center"
               >
-                <div className="bg-white/80 backdrop-blur-lg rounded-3xl p-6 shadow-xl border border-white/50 group-hover:shadow-2xl transition-all duration-500 group-hover:scale-105">
-                  <div className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-primary-600 to-accent-500 mb-2">
+                <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-6 shadow-xl border border-white/20 group-hover:shadow-2xl transition-all duration-500 group-hover:scale-105">
+                  <div className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-teal-300 to-orange-300 mb-2">
                     <AnimatedCounter 
                       end={stat.value} 
                       suffix={stat.suffix} 
                     />
                   </div>
-                  <h3 className="text-lg font-semibold text-brand-deep mb-2">
+                  <h3 className="text-lg font-semibold text-white mb-2">
                     {stat.label}
                   </h3>
-                  <p className="text-sm text-brand-deep/60">
+                  <p className="text-sm text-white/80">
                     {stat.description}
                   </p>
                 </div>
@@ -160,9 +160,9 @@ export default function Impact() {
             <span className="inline-block px-6 py-3 bg-accent-100/80 backdrop-blur-sm text-accent-800 rounded-full text-sm font-semibold border border-accent-200/50 shadow-lg mb-4">
               Testimonials
             </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-brand-deep mb-4">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
               What Our{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-600 via-primary-500 to-accent-500">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-300 via-teal-300 to-orange-200">
                 Users Say
               </span>
             </h2>
@@ -180,40 +180,40 @@ export default function Impact() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5 }}
-                className="bg-white/90 backdrop-blur-lg rounded-3xl p-8 md:p-12 shadow-2xl border border-white/50 relative"
+                className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20 relative"
               >
                 {/* Quote Icon */}
-                <div className="absolute top-6 left-6 w-12 h-12 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center">
+                <div className="absolute top-6 left-6 w-12 h-12 bg-gradient-to-br from-teal-500 to-orange-500 rounded-full flex items-center justify-center">
                   <Quote className="w-6 h-6 text-white" />
                 </div>
 
                 {/* Rating Stars */}
                 <div className="flex justify-center mb-6 mt-4">
                   {[...Array(testimonials[currentTestimonial].rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 text-accent-500 fill-current" />
+                    <Star key={i} className="w-5 h-5 text-orange-500 fill-current" />
                   ))}
                 </div>
 
                 {/* Testimonial Content */}
-                <blockquote className="text-xl md:text-2xl text-brand-deep leading-relaxed mb-8 italic">
+                <blockquote className="text-xl md:text-2xl text-white leading-relaxed mb-8 italic font-medium">
                   "{testimonials[currentTestimonial].content}"
                 </blockquote>
 
                 {/* Author Info */}
                 <div className="flex items-center justify-center gap-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-primary-400 to-accent-400 rounded-full flex items-center justify-center shadow-lg">
+                  <div className="w-16 h-16 bg-gradient-to-br from-teal-500 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
                     <span className="text-white text-xl font-bold">
                       {testimonials[currentTestimonial].name.charAt(0)}
                     </span>
                   </div>
                   <div className="text-left">
-                    <div className="font-bold text-brand-deep text-lg">
+                    <div className="font-bold text-white text-lg">
                       {testimonials[currentTestimonial].name}
                     </div>
-                    <div className="text-brand-deep/70">
+                    <div className="text-white/80">
                       {testimonials[currentTestimonial].role}
                     </div>
-                    <div className="text-primary-600 text-sm font-medium">
+                    <div className="text-teal-300 text-sm font-medium">
                       {testimonials[currentTestimonial].company}
                     </div>
                   </div>
@@ -225,7 +225,7 @@ export default function Impact() {
             <div className="flex items-center justify-center gap-4 mt-8">
               <button
                 onClick={prevTestimonial}
-                className="w-12 h-12 bg-white/80 backdrop-blur-sm border border-white/50 rounded-full flex items-center justify-center text-brand-deep hover:bg-primary-50 hover:border-primary-200 transition-all duration-300 shadow-lg hover:shadow-xl"
+                className="w-12 h-12 bg-white/10 backdrop-blur-sm border border-white/30 rounded-full flex items-center justify-center text-white hover:bg-white/20 hover:border-teal-300 transition-all duration-300 shadow-lg hover:shadow-xl"
                 aria-label="Previous testimonial"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -238,8 +238,8 @@ export default function Impact() {
                     onClick={() => setCurrentTestimonial(index)}
                     className={`w-3 h-3 rounded-full transition-all duration-300 ${
                       index === currentTestimonial
-                        ? 'bg-primary-500 w-8'
-                        : 'bg-brand-deep/20 hover:bg-brand-deep/40'
+                        ? 'bg-teal-400 w-8'
+                        : 'bg-white/30 hover:bg-white/50'
                     }`}
                     aria-label={`Go to testimonial ${index + 1}`}
                   />
@@ -248,7 +248,7 @@ export default function Impact() {
 
               <button
                 onClick={nextTestimonial}
-                className="w-12 h-12 bg-white/80 backdrop-blur-sm border border-white/50 rounded-full flex items-center justify-center text-brand-deep hover:bg-primary-50 hover:border-primary-200 transition-all duration-300 shadow-lg hover:shadow-xl"
+                className="w-12 h-12 bg-white/10 backdrop-blur-sm border border-white/30 rounded-full flex items-center justify-center text-white hover:bg-white/20 hover:border-teal-300 transition-all duration-300 shadow-lg hover:shadow-xl"
                 aria-label="Next testimonial"
               >
                 <ChevronRight className="w-5 h-5" />

@@ -13,6 +13,42 @@ import {
   useReducedMotion 
 } from '@/lib/motion';
 
+// Simple and reliable typewriter effect hook
+const useTypewriter = (words: string[], typingSpeed: number = 150, pauseTime: number = 2000) => {
+  const [currentWordIndex, setCurrentWordIndex] = useState(0);
+  const [currentText, setCurrentText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      const currentWord = words[currentWordIndex];
+      
+      if (!isDeleting) {
+        // Typing
+        if (currentText.length < currentWord.length) {
+          setCurrentText(currentWord.slice(0, currentText.length + 1));
+        } else {
+          // Start deleting after pause
+          setTimeout(() => setIsDeleting(true), pauseTime);
+        }
+      } else {
+        // Deleting
+        if (currentText.length > 0) {
+          setCurrentText(currentWord.slice(0, currentText.length - 1));
+        } else {
+          // Move to next word
+          setIsDeleting(false);
+          setCurrentWordIndex((prev) => (prev + 1) % words.length);
+        }
+      }
+    }, isDeleting ? typingSpeed / 2 : typingSpeed);
+
+    return () => clearTimeout(timeout);
+  }, [currentText, currentWordIndex, isDeleting, words, typingSpeed, pauseTime]);
+
+  return currentText;
+};
+
 interface Particle {
   id: number;
   x: number;
@@ -44,12 +80,8 @@ const generateParticles = (count: number): Particle[] => {
 export default function Hero() {
   const [particles, setParticles] = useState<Particle[]>([]);
   const [mounted, setMounted] = useState(false);
-  const [currentKeyword, setCurrentKeyword] = useState(0);
   const [currentAppIndex, setCurrentAppIndex] = useState(0);
-  const [displayText, setDisplayText] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
   const phoneRef = useRef<HTMLDivElement>(null);
-  const typewriterRef = useRef<NodeJS.Timeout | null>(null);
   
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -58,54 +90,14 @@ export default function Hero() {
 
   const keywords = ['Accessibility', 'Community', 'Productivity'];
   const appScreenshots = apps.map(app => app.screenshots);
-
-  // Simple and working typewriter effect
-  const startTypewriter = useCallback(() => {
-    if (typewriterRef.current) {
-      clearTimeout(typewriterRef.current);
-    }
-    
-    const currentWord = keywords[currentKeyword];
-    setDisplayText('');
-    setIsTyping(true);
-    
-    // Type each character
-    for (let i = 0; i <= currentWord.length; i++) {
-      setTimeout(() => {
-        if (i === currentWord.length) {
-          setIsTyping(false);
-          // Wait then move to next word
-          typewriterRef.current = setTimeout(() => {
-            setCurrentKeyword((prev) => (prev + 1) % keywords.length);
-          }, 2000);
-        } else {
-          setDisplayText(currentWord.slice(0, i + 1));
-        }
-      }, i * 120);
-    }
-  }, [currentKeyword, keywords]);
+  
+  // Use the reliable typewriter hook
+  const displayText = useTypewriter(keywords, 120, 2000);
 
   useEffect(() => {
     setMounted(true);
     setParticles(generateParticles(40));
   }, []);
-
-  // Start typewriter when mounted
-  useEffect(() => {
-    if (mounted) {
-      const timer = setTimeout(() => {
-        startTypewriter();
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [mounted, startTypewriter]);
-  
-  // Restart typewriter when keyword changes
-  useEffect(() => {
-    if (mounted) {
-      startTypewriter();
-    }
-  }, [currentKeyword, mounted, startTypewriter]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -114,15 +106,6 @@ export default function Hero() {
 
     return () => clearInterval(interval);
   }, [appScreenshots.length]);
-  
-  // Cleanup typewriter on unmount
-  useEffect(() => {
-    return () => {
-      if (typewriterRef.current) {
-        clearTimeout(typewriterRef.current);
-      }
-    };
-  }, []);
 
   const handleMouseMove = (event: React.MouseEvent) => {
     if (!phoneRef.current) return;
@@ -154,16 +137,16 @@ export default function Hero() {
   return (
     <>
       <section 
-        className="relative min-h-screen overflow-hidden bg-slate-900"
+        className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900"
         onMouseMove={handleMouseMove}
         onMouseLeave={resetPhonePosition}
       >
         {/* Multi-layer Background with High Contrast */}
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900" />
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900/95 via-teal-900/80 to-teal-800/60" />
+        <div className="absolute inset-0 z-0 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900" />
+        <div className="absolute inset-0 z-0 bg-gradient-to-br from-slate-900/95 via-teal-900/80 to-teal-800/60" />
         
         {/* Animated Background Blobs */}
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 z-0">
           <motion.div
             className="absolute top-20 left-10 w-96 h-96 bg-gradient-to-br from-teal-500 to-teal-600 opacity-20 rounded-full blur-3xl"
             animate={{
@@ -192,7 +175,7 @@ export default function Hero() {
         </div>
 
         {/* Floating Particles */}
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 z-0">
           {particles.map((particle) => (
             <motion.div
               key={particle.id}
@@ -221,7 +204,7 @@ export default function Hero() {
         </div>
 
         {/* Content */}
-        <div className="relative z-20 flex items-center justify-between min-h-screen px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="relative z-30 flex items-center justify-between min-h-screen px-6 lg:px-8 max-w-7xl mx-auto">
           {/* Left Content */}
           <div className="flex-1 space-y-8 max-w-3xl">
             <motion.div
@@ -253,15 +236,13 @@ export default function Hero() {
                 className="text-2xl md:text-3xl text-white mt-4 h-12 flex items-center"
               >
                 <span className="mr-2">through</span>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-200 via-orange-400 to-teal-300 relative font-semibold">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-200 via-orange-400 to-teal-300 relative font-semibold min-w-[200px]">
                   {displayText || 'Accessibility'}
-                  {(isTyping || !displayText) && (
-                    <motion.span
-                      className="inline-block w-0.5 h-8 bg-teal-300 ml-1"
-                      animate={{ opacity: [1, 0, 1] }}
-                      transition={{ duration: 0.8, repeat: Infinity }}
-                    />
-                  )}
+                  <motion.span
+                    className="inline-block w-0.5 h-8 bg-teal-300 ml-1"
+                    animate={{ opacity: [1, 0, 1] }}
+                    transition={{ duration: 0.8, repeat: Infinity }}
+                  />
                 </span>
               </motion.div>
               
@@ -421,7 +402,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 1.2 }}
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white/80 flex flex-col items-center gap-2 z-20"
+          className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white/80 flex flex-col items-center gap-2 z-40"
         >
           <span className="text-sm font-medium">Discover More</span>
           <motion.div

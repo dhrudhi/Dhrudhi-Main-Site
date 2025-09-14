@@ -53,12 +53,12 @@ export default function CreatorCTA() {
   ];
 
   return (
-    <section className="py-20 bg-gradient-to-r from-accent-500 via-primary-500 to-accent-600 relative overflow-hidden">
+    <section className="py-20 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 relative overflow-hidden">
       {/* Dynamic Background Elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-accent-600/90 via-primary-600/80 to-accent-700/90" />
-        <div className="absolute top-10 left-10 w-96 h-96 bg-primary-400/30 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-10 right-10 w-80 h-80 bg-accent-400/40 rounded-full blur-3xl animate-pulse" />
+      <div className="absolute inset-0 z-0">
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-orange-600/90 via-teal-600/80 to-orange-700/90" />
+        <div className="absolute top-10 left-10 w-96 h-96 bg-teal-400/30 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-10 right-10 w-80 h-80 bg-orange-400/40 rounded-full blur-3xl animate-pulse" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-white/10 rounded-full blur-2xl" />
         
         {/* Floating Elements */}
@@ -89,7 +89,7 @@ export default function CreatorCTA() {
         />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+      <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-8">
         <motion.div
           variants={staggerContainer}
           initial="initial"
@@ -238,7 +238,7 @@ export default function CreatorCTA() {
                 variants={buttonPulse}
                 whileHover="hover"
                 whileTap="tap"
-                className="w-full py-4 px-8 bg-white text-primary-700 rounded-2xl font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-3 shadow-xl group relative overflow-hidden"
+                className="px-8 py-4 bg-white text-teal-700 rounded-2xl font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-3 shadow-xl group relative overflow-hidden"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-yellow-100 to-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <Calendar className="w-5 h-5 relative z-10" />
