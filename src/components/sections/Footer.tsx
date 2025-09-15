@@ -137,13 +137,13 @@ export default function Footer() {
                 variants={scaleIn}
                 initial="initial"
                 whileInView="animate"
-                viewport={{ once: true }}
+                viewport={{ once: false, amount: 0.3 }}
               >
                 {/* Animated Logo */}
                 <motion.div
                   initial={{ pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
+                  viewport={{ once: false, amount: 0.3 }}
                   transition={{ duration: 2, ease: 'easeInOut' }}
                 >
                   <h3 className="text-2xl font-bold bg-gradient-to-r from-teal-300 via-orange-400 to-teal-400 bg-clip-text text-transparent mb-4 flex items-center gap-2">
@@ -186,7 +186,7 @@ export default function Footer() {
                   variants={fadeUp}
                   initial="initial"
                   whileInView="animate"
-                  viewport={{ once: true }}
+                  viewport={{ once: false, amount: 0.3 }}
                   transition={{ delay: categoryIndex * 0.1 }}
                   className="text-lg font-semibold text-white flex items-center gap-2"
                 >
@@ -197,7 +197,7 @@ export default function Footer() {
                   variants={staggerContainer}
                   initial="initial"
                   whileInView="animate"
-                  viewport={{ once: true }}
+                  viewport={{ once: false, amount: 0.3 }}
                   className="space-y-3"
                 >
                   {links.map((link, index) => (
@@ -233,7 +233,7 @@ export default function Footer() {
               variants={staggerContainer}
               initial="initial"
               whileInView="animate"
-              viewport={{ once: true }}
+              viewport={{ once: false, amount: 0.3 }}
               className="flex flex-col lg:flex-row justify-between items-center gap-6"
             >
               {/* Copyright */}
@@ -300,7 +300,7 @@ export default function Footer() {
           variants={fadeUp}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.3 }}
           className="bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800 border-t border-white/5 py-6"
         >
           <div className="max-w-7xl mx-auto px-6 lg:px-8 text-center">

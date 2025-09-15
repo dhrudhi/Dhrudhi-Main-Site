@@ -82,7 +82,7 @@ export default function About() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: false, margin: "-100px", amount: 0.3 }}
           className="text-center mb-20"
         >
           <motion.div
@@ -119,7 +119,7 @@ export default function About() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.3 }}
           className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-20"
         >
           {stats.map((stat, index) => (
@@ -145,7 +145,7 @@ export default function About() {
             variants={fadeInLeft}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.3 }}
             className="space-y-6"
           >
             <h3 className="text-3xl font-bold text-white mb-6">
@@ -189,7 +189,7 @@ export default function About() {
             variants={fadeInRight}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.3 }}
             className="space-y-8"
           >
             <h3 className="text-3xl font-bold text-white mb-6">
@@ -202,7 +202,7 @@ export default function About() {
                 variants={scaleIn}
                 initial="initial"
                 whileInView="animate"
-                viewport={{ once: true }}
+                viewport={{ once: false, amount: 0.3 }}
                 transition={{ delay: index * 0.15 }}
                 className="flex gap-4 p-6 bg-white/95 backdrop-blur-lg rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 group border border-white/70 hover:scale-[1.02]"
               >
@@ -223,7 +223,7 @@ export default function About() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.3 }}
           className="mb-20"
         >
           <motion.h3 
@@ -240,7 +240,7 @@ export default function About() {
               className="absolute left-1/2 transform -translate-x-1/2 w-1 bg-gradient-to-b from-teal-500 via-orange-400 to-teal-600 rounded-full shadow-lg"
               initial={{ height: 0, top: 0 }}
               whileInView={{ height: '100%' }}
-              viewport={{ once: true, margin: '-50px' }}
+              viewport={{ once: false, amount: 0.3, margin: '-50px' }}
               transition={{ duration: 2, ease: 'easeInOut', delay: 0.3 }}
             />
             
@@ -253,7 +253,7 @@ export default function About() {
                     variants={isEven ? fadeInLeft : fadeInRight}
                     initial="initial"
                     whileInView="animate"
-                    viewport={{ once: true, margin: '-100px' }}
+                    viewport={{ once: false, amount: 0.3, margin: '-100px' }}
                     transition={{ delay: index * 0.15, duration: 0.6 }}
                     className={`relative flex items-center ${
                       isEven ? 'flex-row-reverse' : ''
@@ -264,7 +264,7 @@ export default function About() {
                       className="absolute left-1/2 transform -translate-x-1/2 z-20"
                       initial={{ scale: 0, rotate: -180 }}
                       whileInView={{ scale: 1, rotate: 0 }}
-                      viewport={{ once: true }}
+                      viewport={{ once: false, amount: 0.3 }}
                       transition={{ delay: index * 0.15 + 0.3, duration: 0.5, type: 'spring' }}
                     >
                       <div className="w-8 h-8 bg-white border-4 border-teal-500 rounded-full shadow-xl flex items-center justify-center">
@@ -304,7 +304,7 @@ export default function About() {
                             className="mt-4 h-0.5 bg-gradient-to-r from-teal-400 to-orange-400 rounded-full"
                             initial={{ width: 0 }}
                             whileInView={{ width: '60%' }}
-                            viewport={{ once: true }}
+                            viewport={{ once: false, amount: 0.3 }}
                             transition={{ delay: index * 0.15 + 0.6, duration: 0.8 }}
                           />
                         </div>
@@ -321,7 +321,7 @@ export default function About() {
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.3 }}
           transition={{ duration: 0.6 }}
           className="text-center bg-gradient-to-r from-teal-600 via-orange-500 to-teal-600 rounded-3xl p-12 text-white relative overflow-hidden shadow-2xl"
         >

@@ -68,7 +68,7 @@ export default function Contact() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: false, amount: 0.3, margin: "-100px" }}
           className="text-center mb-16"
         >
           <motion.div
@@ -106,7 +106,7 @@ export default function Contact() {
             variants={fadeInLeft}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.3 }}
             className="space-y-8"
           >
             <div>
@@ -125,7 +125,7 @@ export default function Contact() {
                 variants={scaleIn}
                 initial="initial"
                 whileInView="animate"
-                viewport={{ once: true }}
+                viewport={{ once: false, amount: 0.3 }}
                 transition={{ delay: 0.2 }}
                 className="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-lg rounded-3xl border border-white/20 hover:bg-white/15 transition-all duration-300 group shadow-lg"
               >
@@ -142,7 +142,7 @@ export default function Contact() {
                 variants={scaleIn}
                 initial="initial"
                 whileInView="animate"
-                viewport={{ once: true }}
+                viewport={{ once: false, amount: 0.3 }}
                 transition={{ delay: 0.3 }}
                 className="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-lg rounded-3xl border border-white/20 hover:bg-white/15 transition-all duration-300 group shadow-lg"
               >
@@ -159,7 +159,7 @@ export default function Contact() {
                 variants={scaleIn}
                 initial="initial"
                 whileInView="animate"
-                viewport={{ once: true }}
+                viewport={{ once: false, amount: 0.3 }}
                 transition={{ delay: 0.4 }}
                 className="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-lg rounded-3xl border border-white/20 hover:bg-white/15 transition-all duration-300 group shadow-lg"
               >
@@ -202,7 +202,7 @@ export default function Contact() {
             variants={fadeInRight}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.3 }}
           >
             {/* Enhanced Glassmorphism Form Container */}
             <div className="relative p-8 bg-white/15 backdrop-blur-xl border border-white/30 rounded-3xl shadow-2xl">

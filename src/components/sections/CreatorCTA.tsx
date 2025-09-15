@@ -94,7 +94,7 @@ export default function CreatorCTA() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.3 }}
           className="text-center mb-16"
         >
           <motion.div 
@@ -132,7 +132,7 @@ export default function CreatorCTA() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.3 }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16"
         >
           {features.map((feature, index) => (
@@ -164,7 +164,7 @@ export default function CreatorCTA() {
             variants={staggerContainer}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.3 }}
             className="space-y-6"
           >
             <motion.h3 
@@ -214,7 +214,7 @@ export default function CreatorCTA() {
             variants={scaleIn}
             initial="initial"
             whileInView="animate"
-            viewport={{ once: true }}
+            viewport={{ once: false, amount: 0.3 }}
             className="bg-white/15 backdrop-blur-xl rounded-3xl p-8 border border-white/30 shadow-2xl"
           >
             <div className="text-center">
@@ -262,7 +262,7 @@ export default function CreatorCTA() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.3 }}
           className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 text-center"
         >
           {[

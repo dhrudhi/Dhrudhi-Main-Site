@@ -40,7 +40,7 @@ export default function Values() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: false, amount: 0.3, margin: "-100px" }}
           className="text-center mb-16"
         >
           <motion.div
@@ -77,7 +77,7 @@ export default function Values() {
               key={value.title}
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: false, amount: 0.3 }}
               transition={{ duration: 0.6, delay: index * 0.2 }}
               whileHover={{ 
                 y: -10,
@@ -113,7 +113,7 @@ export default function Values() {
                         key={feature}
                         initial={{ opacity: 0, x: -20 }}
                         whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
+                        viewport={{ once: false, amount: 0.3 }}
                         transition={{ delay: 0.5 + idx * 0.1 }}
                         className="flex items-center text-slate-700 text-sm"
                       >

@@ -60,12 +60,22 @@
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: linear-gradient(135deg, #0f172a 0%, #334155 50%, #115e59 100%);
   color: #ffffff;
   font-family: 'Inter', system-ui, sans-serif;
-  scroll-behavior: smooth;
   min-height: 100vh;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Force page to start at top */
+html, body {
+  scroll-restoration: manual;
 }
 
 /* Skip to content link for accessibility */

@@ -41,7 +41,7 @@ export default function Apps() {
           variants={staggerContainer}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: false, amount: 0.3, margin: "-100px" }}
           className="text-center mb-16"
         >
           <motion.div
@@ -85,7 +85,7 @@ export default function Apps() {
                 variants={scaleIn}
                 initial="initial"
                 whileInView="animate"
-                viewport={{ once: true }}
+                viewport={{ once: false, amount: 0.3 }}
                 transition={{ delay: index * 0.15 }}
                 onHoverStart={() => {
                   setHoveredApp(app.id);
@@ -318,7 +318,7 @@ export default function Apps() {
           variants={fadeUp}
           initial="initial"
           whileInView="animate"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: false, amount: 0.3, margin: "-100px" }}
           className="text-center mt-20"
         >
           <div className="relative bg-gradient-to-r from-teal-600 via-orange-500 to-teal-600 rounded-3xl p-8 md:p-16 text-white shadow-2xl overflow-hidden group">

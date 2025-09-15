@@ -24,11 +24,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if (typeof window !== 'undefined') {
+                window.history.scrollRestoration = 'manual';
+                window.addEventListener('beforeunload', function() {
+                  window.scrollTo(0, 0);
+                });
+                window.addEventListener('load', function() {
+                  window.scrollTo(0, 0);
+                });
+              }
+            `,
+          }}
+        />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        style={{ backgroundColor: '#0f172a', color: '#ffffff' }}
       >
-        <BackgroundShapes />
         {children}
       </body>
     </html>

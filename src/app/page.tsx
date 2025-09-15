@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect } from 'react';
 import Header from '@/components/navigation/Header';
 import Hero from '@/components/sections/Hero';
 import Impact from '@/components/sections/Impact';
@@ -9,6 +12,20 @@ import Contact from '@/components/sections/Contact';
 import Footer from '@/components/sections/Footer';
 
 export default function Home() {
+  useEffect(() => {
+    // Force scroll to top on page load
+    const scrollToTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    };
+    
+    // Scroll to top immediately
+    scrollToTop();
+    
+    // Also scroll to top after a brief delay to ensure everything is loaded
+    const timeout = setTimeout(scrollToTop, 100);
+    
+    return () => clearTimeout(timeout);
+  }, []);
   return (
     <>
       {/* Skip to Content Link */}
