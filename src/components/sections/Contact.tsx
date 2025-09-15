@@ -34,9 +34,30 @@ export default function Contact() {
     e.preventDefault();
     setIsSubmitting(true);
     
-    // Simulate form submission
     try {
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Prepare form data for Firebase Function
+      const emailData = {
+        name: formData.name,
+        email: formData.email,
+        phone: formData.company ? `Company: ${formData.company}` : undefined,
+        message: `Project Type: ${formData.projectType}\n\n${formData.message}`,
+      };
+
+      // Send email using Firebase Function
+      const response = await fetch('https://us-central1-dhrudhi-labs-website.cloudfunctions.net/sendEmail', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(emailData),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to send email');
+      }
+
       setSubmitStatus('success');
       setFormData({
         name: '',
@@ -46,6 +67,7 @@ export default function Contact() {
         message: ''
       });
     } catch (error) {
+      console.error('Firebase Function Error:', error);
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
