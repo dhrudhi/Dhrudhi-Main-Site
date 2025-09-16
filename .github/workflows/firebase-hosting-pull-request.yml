@@ -40,13 +40,12 @@ jobs:
          continue-on-error: true
       - name: Build Next.js app
         run: npm run build
-      - name: Deploy to Firebase
-        uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: Deploy to Firebase Preview
+        uses: w9jds/firebase-action@master
         with:
-          repoToken: '${{ secrets.GITHUB_TOKEN }}'
-          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_DHRUDHI_LABS_WEBSITE }}'
-          projectId: ${{ env.FIREBASE_PROJECT_ID }}
-          expires: 7d
+          args: hosting:channel:deploy pr-${{ github.event.number }} --project=${{ env.FIREBASE_PROJECT_ID }} --expires=7d
+        env:
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DHRUDHI_LABS_WEBSITE }}
       - name: Comment PR with preview URL
         uses: actions/github-script@v7
         with:

@@ -62,12 +62,11 @@ jobs:
       - name: Build Next.js app
         run: npm run build
       - name: Deploy to Firebase
-        uses: FirebaseExtended/action-hosting-deploy@v0
+        uses: w9jds/firebase-action@master
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DHRUDHI_LABS_WEBSITE }}
-          channelId: live
-          projectId: ${{ env.FIREBASE_PROJECT_ID }}
+          args: deploy --project=${{ env.FIREBASE_PROJECT_ID }}
+        env:
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DHRUDHI_LABS_WEBSITE }}
       - name: Deployment notification
         if: success()
         run: |
