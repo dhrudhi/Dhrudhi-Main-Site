@@ -43,8 +43,6 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
-      - name: Install Functions dependencies
-        run: cd functions && npm ci
       - name: Run linting
         run: npm run lint
         continue-on-error: true
@@ -57,6 +55,7 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DHRUDHI_LABS_WEBSITE }}
           channelId: live
           projectId: ${{ env.FIREBASE_PROJECT_ID }}
+          targets: hosting
       - name: Deployment notification
         if: success()
         run: |
