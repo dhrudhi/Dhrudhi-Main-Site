@@ -6,6 +6,13 @@ on:
       - main
       - master
 
+permissions:
+  contents: read
+  deployments: write
+  statuses: write
+  checks: write
+  pull-requests: write
+
 env:
   NODE_VERSION: '18'
   FIREBASE_PROJECT_ID: 'dhrudhi-labs-website'
