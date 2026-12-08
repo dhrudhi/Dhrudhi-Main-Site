@@ -1,0 +1,34 @@
+import type { Metadata } from 'next';
+import PicksCatalog from '@/components/picks/PicksCatalog';
+import PicksShell from '@/components/picks/PicksShell';
+
+export const metadata: Metadata = {
+  title: 'Dhrudhi Picks — Curated Indian Deals & Verified Offers',
+  description:
+    'Discover verified price drops, coupon offers, and bank discounts across trusted Indian marketplaces on Dhrudhi Picks.',
+  alternates: {
+    canonical: 'https://dhrudhi.in/picks/',
+  },
+  openGraph: {
+    title: 'Dhrudhi Picks — Curated Indian Deals & Verified Offers',
+    description:
+      'Discover verified price drops, coupon offers, and bank discounts across trusted Indian marketplaces on Dhrudhi Picks.',
+    url: 'https://dhrudhi.in/picks/',
+    type: 'website',
+    locale: 'en_IN',
+    images: [
+      {
+        url: 'https://dhrudhi.in/images/swara-hero.jpg',
+        alt: 'Dhrudhi Picks',
+      },
+    ],
+  },
+};
+
+export default function PicksPage() {
+  return (
+    <PicksShell>
+      <PicksCatalog />
+    </PicksShell>
+  );
+}
