@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import typography from "@tailwindcss/typography";
 import { colors as designTokens, motion, shadows, borderRadius } from './src/lib/design-tokens';
 
 // Extract design token values for Tailwind
@@ -218,6 +219,6 @@ const config: Config = {
       },
     },
   },
-  plugins: [require('@tailwindcss/typography')],
+  plugins: [typography],
 };
 export default config;
