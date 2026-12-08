@@ -14,7 +14,7 @@ permissions:
   pull-requests: write
 
 env:
-  NODE_VERSION: '18'
+  NODE_VERSION: '22'
   FIREBASE_PROJECT_ID: 'dhrudhi-labs-website'
 
 jobs:
@@ -36,8 +36,8 @@ jobs:
         working-directory: ./functions
 
       - name: Lint code
-         run: npm run lint
-         continue-on-error: true
+        run: npm run lint
+        continue-on-error: true
       - name: Build Next.js app
         run: npm run build
       - name: Deploy to Firebase Preview
