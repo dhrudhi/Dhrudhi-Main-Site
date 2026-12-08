@@ -2,14 +2,18 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Info, Loader2, RefreshCw, SearchX, ShoppingBag } from 'lucide-react';
-import { DEFAULT_DEALS_PAGE_SIZE } from '@/lib/deals/dealRepository';
+import { DEFAULT_DEALS_PAGE_SIZE, type DealFirestoreAdapter } from '@/lib/deals/dealRepository';
 import { loadDealsBatch, mergeDealsWithoutDuplicates } from '@/lib/deals/dealPagination';
 import type { PublicDeal } from '@/lib/deals/dealTypes';
 import DealCard from './DealCard';
 
 type CatalogStatus = 'loading' | 'ready' | 'unconfigured' | 'error';
 
-export default function PicksCatalog() {
+interface PicksCatalogProps {
+  adapter?: DealFirestoreAdapter;
+}
+
+export default function PicksCatalog({ adapter }: PicksCatalogProps = {}) {
   const [deals, setDeals] = useState<PublicDeal[]>([]);
   const [status, setStatus] = useState<CatalogStatus>('loading');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -46,11 +50,14 @@ export default function PicksCatalog() {
     setErrorMessage(null);
     setLoadMoreError(null);
 
-    const res = await loadDealsBatch({
-      pageSize: DEFAULT_DEALS_PAGE_SIZE,
-      marketplace: marketplaceFilter || undefined,
-      category: categoryFilter || undefined,
-    });
+    const res = await loadDealsBatch(
+      {
+        pageSize: DEFAULT_DEALS_PAGE_SIZE,
+        marketplace: marketplaceFilter || undefined,
+        category: categoryFilter || undefined,
+      },
+      adapter,
+    );
 
     if (!res.ok) {
       setDeals([]);
@@ -66,7 +73,7 @@ export default function PicksCatalog() {
     setHasMore(res.hasMore);
     recordFacetOptions(res.deals);
     setStatus('ready');
-  }, [marketplaceFilter, categoryFilter, recordFacetOptions]);
+  }, [marketplaceFilter, categoryFilter, recordFacetOptions, adapter]);
 
   useEffect(() => {
     void fetchInitial();
@@ -79,12 +86,15 @@ export default function PicksCatalog() {
     setLoadingMore(true);
     setLoadMoreError(null);
 
-    const res = await loadDealsBatch({
-      pageSize: DEFAULT_DEALS_PAGE_SIZE,
-      cursor: nextCursor,
-      marketplace: marketplaceFilter || undefined,
-      category: categoryFilter || undefined,
-    });
+    const res = await loadDealsBatch(
+      {
+        pageSize: DEFAULT_DEALS_PAGE_SIZE,
+        cursor: nextCursor,
+        marketplace: marketplaceFilter || undefined,
+        category: categoryFilter || undefined,
+      },
+      adapter,
+    );
 
     setLoadingMore(false);
 
