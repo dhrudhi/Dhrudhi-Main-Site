@@ -1,0 +1,48 @@
+name: Firebase Rules Emulator Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+      - picks-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  JAVA_VERSION: '21'
+  DEMO_PROJECT_ID: 'demo-dhrudhi-picks-rules'
+
+jobs:
+  rules-emulator-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Setup Java for Firebase Emulators
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests, lint, typecheck, and static build
+        run: |
+          npm test
+          npm run lint
+          npx tsc --noEmit
+          npm run build
+
+      - name: Run Firestore and Storage security-rule tests in Firebase Emulator Suite
+        run: npx --yes firebase-tools emulators:exec --project ${{ env.DEMO_PROJECT_ID }} --only firestore,storage "npm run test:rules"
