@@ -14,16 +14,19 @@
   --picks-btn-gold-end: #e4c26b;
   --picks-btn-gold-pill: #f1d081;
 
-  /* Raw reference gold (#b29c62) is 2.59:1 on cream; darkened minimally to #856826 (4.82:1) for WCAG AA */
+  /* Reference gold (#b29c62, 2.59:1 on cream): used for borders, glows, underline strokes, and icons */
   --picks-accent-gold-raw: #b29c62;
-  --picks-accent-gold: #856826;
+  /* Lightest gold reaching >= 3.0:1 (3.01:1) on cream for large display headline */
+  --picks-accent-gold-large: #a5905b;
+  /* Lightest gold reaching >= 4.5:1 (4.56:1) on cream for small text */
+  --picks-accent-gold: #827248;
 
-  /* Raw reference badge (#bd9853) is 2.70:1 with white text; darkened minimally to #92661d (4.58:1) for WCAG AA */
+  /* Raw reference badge (#bd9853, 2.70:1 with white): darkened only to #8e723e (4.54:1) for WCAG AA */
   --picks-badge-discount-raw: #bd9853;
-  --picks-badge-discount: #92661d;
+  --picks-badge-discount: #8e723e;
 
   --picks-border-gold: #e9ddc3;
-  --picks-border-gold-strong: #d4b872;
+  --picks-border-gold-strong: #b29c62;
   --picks-border-card: #e8e2d3;
 
   --picks-text-primary: #191917;

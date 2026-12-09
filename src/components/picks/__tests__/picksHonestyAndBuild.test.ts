@@ -76,4 +76,34 @@ describe('Picks honesty & production build guards', () => {
 
     expect(violations).toEqual([]);
   });
+
+  it('every internal link in out/picks/index.html resolves to an existing file in out/', () => {
+    const picksHtmlPath = path.join(OUT_DIR, 'picks', 'index.html');
+    if (!fs.existsSync(picksHtmlPath)) {
+      return;
+    }
+
+    const html = fs.readFileSync(picksHtmlPath, 'utf8');
+    const hrefMatches = Array.from(html.matchAll(/<a[^>]*\bhref="(\/[^"]*)"/g));
+    const unresolved: string[] = [];
+
+    for (const match of hrefMatches) {
+      const rawHref = match[1];
+      const cleanPath = rawHref.split('#')[0].split('?')[0];
+      if (!cleanPath || cleanPath.startsWith('/_next/')) continue;
+
+      const rel = cleanPath.replace(/^\/+/, '');
+      const candidates = [
+        path.join(OUT_DIR, rel),
+        path.join(OUT_DIR, rel, 'index.html'),
+        path.join(OUT_DIR, `${rel.replace(/\/+$/, '')}.html`),
+      ];
+      const exists = candidates.some((c) => fs.existsSync(c) && fs.statSync(c).isFile());
+      if (!exists) {
+        unresolved.push(rawHref);
+      }
+    }
+
+    expect(unresolved).toEqual([]);
+  });
 });

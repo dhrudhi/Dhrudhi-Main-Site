@@ -1,7 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 
 const OUT = path.resolve('out');
 const MIME = {
@@ -31,24 +31,40 @@ const srv = http.createServer((req, res) => {
 srv.listen(0, '127.0.0.1', () => {
   const { port } = srv.address();
   const outPath = path.resolve('design/diffs/lighthouse-mobile.json');
-  try {
-    execSync(
-      `npx --yes lighthouse http://127.0.0.1:${port}/picks/ --output=json --output-path="${outPath}" --chrome-flags="--headless=new --disable-gpu --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --quiet`,
-      {
-        stdio: 'inherit',
-        env: {
-          ...process.env,
-          CHROME_PATH: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-        },
-        timeout: 90000,
+  const child = spawn(
+    'npx',
+    [
+      '--yes',
+      'lighthouse',
+      `http://localhost:${port}/picks/`,
+      '--output=json',
+      `--output-path=${outPath}`,
+      '--chrome-flags=--headless=new --disable-gpu --no-sandbox --allow-insecure-localhost',
+      '--only-categories=performance,accessibility,best-practices,seo',
+      '--quiet',
+    ],
+    {
+      shell: true,
+      stdio: 'inherit',
+      env: {
+        ...process.env,
+        CHROME_PATH: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
       },
-    );
-    const r = JSON.parse(fs.readFileSync(outPath, 'utf8'));
-    for (const [k, v] of Object.entries(r.categories)) {
-      console.log(`${k}: ${Math.round(v.score * 100)}`);
-    }
-    console.log('CLS:', r.audits['cumulative-layout-shift']?.displayValue);
-  } finally {
+    },
+  );
+
+  child.on('exit', (code) => {
     srv.close();
-  }
+    if (code === 0 && fs.existsSync(outPath)) {
+      const r = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+      for (const [k, v] of Object.entries(r.categories)) {
+        console.log(`${k}: ${Math.round(v.score * 100)}`);
+      }
+      console.log('CLS:', r.audits['cumulative-layout-shift']?.displayValue);
+      console.log('FCP:', r.audits['first-contentful-paint']?.displayValue);
+      console.log('LCP:', r.audits['largest-contentful-paint']?.displayValue);
+    } else {
+      process.exitCode = code || 1;
+    }
+  });
 });

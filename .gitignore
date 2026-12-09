@@ -42,3 +42,5 @@ next-env.d.ts
 
 # firebase emulator debug logs
 firestore-debug.log
+firebase-debug.log
+*.log

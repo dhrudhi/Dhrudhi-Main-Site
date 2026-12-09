@@ -28,7 +28,7 @@ export const PICKS_PREVIEW_FIXTURES: PreviewDeal[] = [
     effectivePrice: 1799,
     couponCode: null,
     offerText: null,
-    bankOfferText: '10% instant discount on select bank cards',
+    bankOfferText: null,
     affiliateUrl: 'https://www.amazon.in/dp/PREVIEW01?tag=dhrudhi-21',
     productUrl: 'https://www.amazon.in/dp/PREVIEW01',
     imageUrl: null,

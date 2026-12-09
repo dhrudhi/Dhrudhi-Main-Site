@@ -58,7 +58,7 @@ export default function PicksShell({ children }: PicksShellProps) {
         {/* Top Announcement Bar */}
         <div
           data-landmark="announcement-bar"
-          className="w-full h-[58px] bg-[#fafafa] border-b border-[#e9ddc3]/70 px-4 flex flex-col items-center justify-center gap-0.5 text-center"
+          className="w-full h-[58px] bg-[#fcfbf6] border-b border-[#e9ddc3]/50 px-4 flex flex-col items-center justify-center gap-0.5 text-center"
         >
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#191917]">
             <span className="picks-pulse-dot shrink-0" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function PicksShell({ children }: PicksShellProps) {
               className="inline-flex items-center gap-2.5 text-[#191917] hover:text-[#1b6d56] transition-colors"
             >
               <span
-                className="w-8 h-8 rounded-full flex items-center justify-center shadow-xs border border-[#d4b872]"
+                className="w-8 h-8 rounded-full flex items-center justify-center shadow-xs border border-[#b29c62]"
                 style={{
                   background: 'linear-gradient(135deg, #f5dc88 0%, #c89b3c 100%)',
                 }}
@@ -94,10 +94,10 @@ export default function PicksShell({ children }: PicksShellProps) {
 
             <nav aria-label="Picks navigation" className="flex items-center gap-2.5">
               <Link
-                href="/picks/deals/"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#d4b872] bg-white hover:bg-[#f5f1e6] text-[#191917] text-xs font-semibold transition-colors"
+                href="/picks/#picks-grid"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#e9ddc3] bg-[#f8f4eb] hover:bg-[#f5f1e6] text-[#191917] text-xs font-semibold transition-colors"
               >
-                <Zap className="w-3.5 h-3.5 text-[#856826]" aria-hidden="true" />
+                <Zap className="w-3.5 h-3.5 text-[#b29c62]" aria-hidden="true" />
                 <span>Latest Deals</span>
               </Link>
 
@@ -106,7 +106,7 @@ export default function PicksShell({ children }: PicksShellProps) {
                   href={channelUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#d4b872] text-[#191917] text-xs font-semibold shadow-xs transition-transform hover:-translate-y-0.5"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#b29c62] text-[#191917] text-xs font-semibold shadow-xs transition-transform hover:-translate-y-0.5"
                   style={{
                     background: 'linear-gradient(135deg, #f5dc88 0%, #e4c26b 100%)',
                   }}

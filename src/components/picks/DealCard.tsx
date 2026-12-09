@@ -89,42 +89,42 @@ export default function DealCard({ deal }: DealCardProps) {
   return (
     <article className="picks-card group h-full flex flex-col overflow-hidden">
       {/* Product image or neutral placeholder */}
-      <div className="relative h-[136px] w-full bg-[#f8f4eb] border-b border-[#e8e2d3] overflow-hidden flex items-center justify-center">
+      <div className="relative h-[126px] w-full bg-[#f8f4eb] border-b border-[#e8e2d3] overflow-hidden flex items-center justify-center">
         {showImage && deal.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={deal.imageUrl}
             alt={deal.imageAlt ?? deal.title}
             width={400}
-            height={300}
+            height={260}
             loading="lazy"
             decoding="async"
             onError={() => setImageFailed(true)}
-            className="w-full h-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.03]"
+            className="w-full h-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex flex-col items-center justify-center gap-2 text-[#5a5b56] p-6 text-center">
-            <Package className="w-8 h-8 stroke-[1.5]" aria-hidden="true" />
-            <span className="text-xs font-medium">No preview image</span>
+          <div className="flex flex-col items-center justify-center gap-1 text-[#5a5b56] p-3 text-center">
+            <Package className="w-6 h-6 stroke-[1.5]" aria-hidden="true" />
+            <span className="text-[11px] font-medium">No preview image</span>
           </div>
         )}
 
         {showDiscount && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#92661d] text-white text-[11px] font-bold tracking-wide uppercase shadow-xs">
+          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#8e723e] text-white text-[10px] font-bold tracking-wide uppercase shadow-xs">
             {Math.round(deal.discountPercent as number)}% OFF
           </span>
         )}
       </div>
 
       {/* Card body */}
-      <div className="p-3.5 flex-1 flex flex-col gap-2">
+      <div className="p-3 flex-1 flex flex-col gap-1.5">
         <div className="space-y-0.5">
           {deal.brand && (
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5a5b56]">
               {deal.brand}
             </p>
           )}
-          <h3 className="text-[14px] font-semibold text-[#191917] leading-snug line-clamp-2 min-h-[2.4rem]">
+          <h3 className="text-[13px] font-semibold text-[#191917] leading-snug line-clamp-2 min-h-[2.1rem]">
             <Link
               href={getDealDetailHref(deal.id)}
               aria-label={`View Deal: ${deal.title}`}
@@ -158,8 +158,8 @@ export default function DealCard({ deal }: DealCardProps) {
         {(deal.couponCode || deal.bankOfferText) && (
           <div className="space-y-1.5 text-xs">
             {deal.couponCode && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f5f1e6] border border-[#e9ddc3] text-[#191917] font-medium">
-                <Tag className="w-3.5 h-3.5 shrink-0 text-[#856826]" aria-hidden="true" />
+              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#f5f1e6] border border-[#e9ddc3] text-[#191917] text-[11px] font-medium">
+                <Tag className="w-3 h-3 shrink-0 text-[#b29c62]" aria-hidden="true" />
                 <span>Coupon: {deal.couponCode}</span>
               </div>
             )}
@@ -196,7 +196,7 @@ export default function DealCard({ deal }: DealCardProps) {
             >
               <polyline
                 fill="none"
-                stroke="#856826"
+                stroke="#b29c62"
                 strokeWidth="1.75"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -207,13 +207,13 @@ export default function DealCard({ deal }: DealCardProps) {
         )}
 
         {/* Footer CTA + Disclosure + Optional Real Expiry */}
-        <div className="mt-auto pt-2.5 space-y-2">
+        <div className="mt-auto pt-1.5 space-y-1">
           {canClaimDirectly && deal.affiliateUrl ? (
             <a
               href={deal.affiliateUrl}
               target="_blank"
               rel="sponsored nofollow noopener"
-              className="picks-btn-ripple w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-xs font-semibold tracking-wide shadow-xs"
+              className="picks-btn-ripple w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-xs font-semibold tracking-wide shadow-xs"
             >
               <span>Claim Deal</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -221,14 +221,14 @@ export default function DealCard({ deal }: DealCardProps) {
           ) : (
             <Link
               href={getDealDetailHref(deal.id)}
-              className="picks-btn-ripple w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-xs font-semibold tracking-wide shadow-xs"
+              className="picks-btn-ripple w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-xs font-semibold tracking-wide shadow-xs"
             >
               <span>View Deal</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           )}
 
-          <div className="flex flex-col items-center gap-1 text-[11px] text-[#5a5b56] text-center">
+          <div className="flex flex-col items-center gap-0.5 text-[10px] text-[#5a5b56] text-center leading-tight">
             {canClaimDirectly ? (
               <span>
                 Affiliate link - Checked {checkedText ?? 'recently'}, may change
@@ -241,7 +241,7 @@ export default function DealCard({ deal }: DealCardProps) {
             ) : null}
 
             {expiryRemaining && (
-              <span className="inline-flex items-center gap-1 font-medium text-[#856826]">
+              <span className="inline-flex items-center gap-1 font-medium text-[#827248]">
                 <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>Deal ends in {expiryRemaining}</span>
               </span>

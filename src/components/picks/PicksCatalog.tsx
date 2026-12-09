@@ -79,6 +79,25 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
 
   const fetchInitial = useCallback(async () => {
     if (previewDeals && previewDeals.length > 0 && !adapter) {
+      const previewState =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('__state')
+          : null;
+      if (previewState === 'loading') {
+        setStatus('loading');
+        return;
+      }
+      if (previewState === 'error') {
+        setDeals([]);
+        setStatus('error');
+        setErrorMessage('Simulated network error while loading deals.');
+        return;
+      }
+      if (previewState === 'empty') {
+        setDeals([]);
+        setStatus('ready');
+        return;
+      }
       const filtered = previewDeals.filter((d) => {
         if (marketplaceFilter && d.marketplace !== marketplaceFilter) return false;
         if (categoryFilter && d.category !== categoryFilter) return false;
@@ -231,7 +250,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
               className="picks-serif font-bold text-[32px] sm:text-[38px] md:text-[40px] leading-[1.08] tracking-tight text-[#191917]"
             >
               Deals worth{' '}
-              <em className="relative inline-block italic text-[#856826]">
+              <em className="relative inline-block italic text-[#a5905b]">
                 your money.
                 <svg
                   viewBox="0 0 220 14"
@@ -241,7 +260,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
                 >
                   <path
                     d="M3 10.5C58 4.2 146 2.8 217 8.5"
-                    stroke="#d4b872"
+                    stroke="#b29c62"
                     strokeWidth="3.5"
                     strokeLinecap="round"
                   />
@@ -288,7 +307,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
                     background: 'radial-gradient(circle at 50% 45%, #fffdf8 0%, #efe6d0 100%)',
                   }}
                 >
-                  <Sparkles className="w-8 h-8 text-[#856826]" aria-hidden="true" />
+                  <Sparkles className="w-8 h-8 text-[#b29c62]" aria-hidden="true" />
                   <p className="picks-serif font-bold text-lg text-[#191917]">
                     Curated Daily Picks
                   </p>
@@ -321,7 +340,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
                 key={label}
                 className="flex items-center justify-start md:justify-center gap-2 px-2 md:px-4 text-xs font-medium text-[#191917]"
               >
-                <Icon className="w-4 h-4 shrink-0 text-[#856826]" aria-hidden="true" />
+                <Icon className="w-4 h-4 shrink-0 text-[#b29c62]" aria-hidden="true" />
                 <span>{label}</span>
               </li>
             ))}
@@ -340,7 +359,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
           data-landmark="section-header"
           className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:min-h-[40px] w-full min-w-0"
         >
-          <h2 className="picks-serif font-bold text-2xl text-[#191917] tracking-tight shrink-0">
+          <h2 className="picks-serif font-bold text-[22px] text-[#191917] tracking-tight shrink-0">
             Today&apos;s Top Collector Picks
           </h2>
 
@@ -392,7 +411,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
                     : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#d4b872] hover:text-[#191917]'
                 }`}
               >
-                <Sparkles className="w-3 h-3 text-[#856826]" aria-hidden="true" />
+                <Sparkles className="w-3 h-3 text-[#b29c62]" aria-hidden="true" />
                 <span>Editorial Favorites</span>
               </button>
             )}
@@ -604,9 +623,9 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
         <div
           role="note"
           aria-label="Affiliate disclosure"
-          className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#f7f2e5] border border-[#e9ddc3] text-xs text-[#5a5b56]"
+          className="flex items-start gap-2.5 px-4 py-2.5 rounded-xl bg-[#f7f2e5] border border-[#e9ddc3] text-xs text-[#5a5b56]"
         >
-          <Info className="w-4 h-4 text-[#856826] shrink-0 mt-0.5" aria-hidden="true" />
+          <Info className="w-4 h-4 text-[#b29c62] shrink-0 mt-0.5" aria-hidden="true" />
           <p>
             <strong className="text-[#191917]">Affiliate Disclosure:</strong> Dhrudhi Picks may earn a commission when you purchase through verified affiliate links, at no extra cost to you. Prices and offers are shown as last checked.
           </p>
