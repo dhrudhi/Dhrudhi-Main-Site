@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Leaf, Zap, Star } from 'lucide-react';
 import { formatCheckedTimestamp } from '@/lib/deals/dealFormatters';
 import { isAmazonTagRendered } from './MarketplaceBadge';
+import PicksWordmark from './PicksWordmark';
 
 export interface PicksLiveSummary {
   liveCount: number;
@@ -48,54 +49,50 @@ export default function PicksShell({ children }: PicksShellProps) {
     [summary.lastUpdatedAt],
   );
 
-  const announcementText =
+  // Honest status only: a real count and a real last-checked time, or a plain statement.
+  const statusText =
     summary.liveCount > 0 && lastUpdatedText
-      ? `${summary.liveCount} ${summary.liveCount === 1 ? 'deal' : 'deals'} live - last updated ${lastUpdatedText}`
-      : summary.liveCount > 0
-        ? `${summary.liveCount} ${summary.liveCount === 1 ? 'deal' : 'deals'} live`
-        : 'Curated deals updated daily';
+      ? `${summary.liveCount} ${summary.liveCount === 1 ? 'deal' : 'deals'} · prices last checked ${lastUpdatedText}`
+      : 'Every price shows when we last checked it';
 
   return (
     <PicksSummaryContext.Provider value={{ summary, setSummary }}>
       <div className="picks-theme min-h-screen flex flex-col bg-[#fcfbf6] text-[#191917] overflow-x-hidden">
-        {/* Top Announcement Bar */}
-        <div
-          data-landmark="announcement-bar"
-          className="w-full h-[58px] bg-[#fcfbf6] border-b border-[#e9ddc3]/50 px-4 flex flex-col items-center justify-center gap-0.5 text-center"
-        >
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#191917]">
-            <span className="picks-pulse-dot shrink-0" aria-hidden="true" />
-            <span>{announcementText}</span>
-          </div>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f5f1e6] border border-[#e9ddc3] text-[11px] font-medium text-[#5a5b56]">
-            Every price shows when we last checked it
-          </span>
-        </div>
-
-        {/* Header */}
+        {/* Header: logo | checked-time pill | actions (single row, as in the original reference) */}
         <header
           data-landmark="header"
           className="sticky top-0 z-40 bg-[#fcfbf6]/95 backdrop-blur-md border-b border-[#e9ddc3]/60"
         >
-          <div className="picks-container h-[66px] flex items-center justify-between gap-3">
+          <div className="picks-container h-[68px] grid grid-cols-[auto_1fr_auto] items-center gap-3">
             <Link
               href="/picks/"
+              aria-label="Dhrudhi Picks home"
               className="inline-flex items-center gap-2.5 text-[#191917] hover:text-[#1b6d56] transition-colors"
             >
               <span
-                className="w-8 h-8 rounded-full flex items-center justify-center shadow-xs border border-[#b29c62]"
+                className="w-9 h-9 rounded-full flex items-center justify-center shadow-xs border border-[#b29c62]"
                 style={{
                   background: 'linear-gradient(135deg, #f5dc88 0%, #c89b3c 100%)',
                 }}
               >
-                <Leaf className="w-4 h-4 text-[#191917]" aria-hidden="true" />
+                <Leaf className="w-[18px] h-[18px] text-[#191917]" aria-hidden="true" />
               </span>
-              <span className="picks-serif font-bold text-xl tracking-tight">
-                Dhrudhi Picks
-              </span>
+              <PicksWordmark />
             </Link>
 
-            <nav aria-label="Picks navigation" className="flex items-center gap-2.5">
+            <div className="flex justify-center min-w-0">
+              <span
+                data-landmark="announcement-bar"
+                className="hidden md:inline-flex items-center gap-2 max-w-full truncate px-3 py-1 rounded-full bg-[#f5f1e6] border border-[#e9ddc3] text-[11.5px] font-medium text-[#5a5b56]"
+              >
+                {summary.liveCount > 0 && (
+                  <span className="picks-pulse-dot shrink-0" aria-hidden="true" />
+                )}
+                <span className="truncate">{statusText}</span>
+              </span>
+            </div>
+
+            <nav aria-label="Picks navigation" className="flex items-center gap-2.5 justify-self-end">
               <Link
                 href="/picks/#picks-grid"
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#e9ddc3] bg-[#f8f4eb] hover:bg-[#f5f1e6] text-[#191917] text-xs font-semibold transition-colors"
