@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Tag, Clock, CreditCard, ArrowRight, Package, TrendingDown } from 'lucide-react';
 import type { PublicDeal } from '@/lib/deals/dealTypes';
 import {
   formatCheckedTimestamp,
   formatInrPrice,
+  getDealDetailHref,
   getDisplayPrice,
 } from '@/lib/deals/dealFormatters';
 import MarketplaceBadge from './MarketplaceBadge';
@@ -141,8 +143,13 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
             </p>
           )}
           <h3 className="text-[13px] font-semibold text-[#191917] leading-tight line-clamp-2 min-h-[2rem]">
-            {/* No detail page yet: the title is plain text until /picks/deal exists. */}
-            {deal.title}
+            <Link
+              href={getDealDetailHref(deal.id)}
+              aria-label={`View Deal: ${deal.title}`}
+              className="hover:text-[#1b6d56] transition-colors focus:outline-none focus:underline"
+            >
+              {deal.title}
+            </Link>
           </h3>
         </div>
 

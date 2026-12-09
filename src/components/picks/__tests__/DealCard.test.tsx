@@ -70,10 +70,11 @@ describe('DealCard', () => {
     expect(screen.getByText('10% instant discount on ICICI Credit Cards')).toBeInTheDocument();
     expect(screen.getByText(/Checked /)).toBeInTheDocument();
 
-    // No /picks/deal route exists yet, so no link may point there.
-    for (const link of screen.queryAllByRole('link')) {
-      expect(link.getAttribute('href') ?? '').not.toContain('/picks/deal');
-    }
+    // The title links to the detail page by Firestore document id.
+    expect(screen.getByRole('link', { name: /View Deal: Bose QuietComfort/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/picks/deal/?id='),
+    );
 
     const img = screen.getByRole('img', { name: 'Bose QuietComfort' });
     expect(img).toHaveAttribute('src', 'https://storage.googleapis.com/demo-bucket/deal-images/ab/bose.webp');
@@ -109,7 +110,7 @@ describe('DealCard', () => {
 
     expect(screen.queryByRole('link', { name: /Buy Now/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Buy Now/i })).not.toBeInTheDocument();
-    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    expect(screen.queryAllByRole('link').filter((l) => l.getAttribute('target') === '_blank')).toHaveLength(0);
     expect(screen.getByTestId('deal-link-unavailable')).toBeInTheDocument();
   });
 
@@ -131,7 +132,7 @@ describe('DealCard', () => {
     expect(screen.queryByText(/OFF/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Coupon:/)).not.toBeInTheDocument();
     expect(screen.queryByText(/₹/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /View Deal/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View Deal/i })).toBeInTheDocument();
   });
 
   it('5. formats expiry > 7 days away as "Ends DD MMM YYYY"', () => {
