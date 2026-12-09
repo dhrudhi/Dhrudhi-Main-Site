@@ -247,7 +247,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
           <div className="md:col-span-6 space-y-2.5 min-w-0">
             <h1
               data-landmark="hero-headline"
-              className="picks-serif font-bold text-[32px] sm:text-[38px] md:text-[40px] leading-[1.08] tracking-tight text-[#191917]"
+              className="picks-serif font-bold text-[34px] sm:text-[40px] md:text-[44px] leading-[1.06] tracking-[-0.02em] text-[#191917]"
             >
               Deals worth{' '}
               <em className="relative inline-block italic text-[#a5905b]">
@@ -270,15 +270,15 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
               Handpicked daily.
             </h1>
 
-            <p className="text-[15px] text-[#5a5b56] leading-relaxed max-w-md">
+            <p data-landmark="hero-subtext" className="text-[15px] text-[#5a5b56] leading-relaxed max-w-md">
               Handpicked deals from trusted Indian marketplaces. Every price shows when we last checked it.
             </p>
 
-            <div className="pt-3.5">
+            <div className="pt-2.5">
               <a
                 href="#picks-grid"
                 data-landmark="hero-cta"
-                className="picks-btn-ripple inline-flex items-center gap-2 px-5 h-[38px] rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-[13px] font-semibold shadow-sm"
+                className="picks-btn-ripple inline-flex items-center gap-2.5 px-6 h-[42px] rounded-xl bg-[#1b6d56] hover:bg-[#164f3c] text-white text-[14px] font-semibold shadow-sm"
               >
                 <span>Explore Today&apos;s Drops</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -352,14 +352,14 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
       <section
         id="picks-grid"
         aria-label="Today's Top Collector Picks"
-        className="w-full max-w-[1072px] mx-auto px-4 sm:px-6 pt-11 pb-4 space-y-4 overflow-x-hidden"
+        className="w-full max-w-[1072px] mx-auto px-4 sm:px-6 pt-9 pb-2 space-y-3.5 overflow-x-hidden"
       >
         {/* Section Title + Category Chips */}
         <div
           data-landmark="section-header"
           className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:min-h-[40px] w-full min-w-0"
         >
-          <h2 className="picks-serif font-bold text-[22px] text-[#191917] tracking-tight shrink-0">
+          <h2 className="font-bold text-[24px] text-[#191917] tracking-[-0.02em] shrink-0">
             Today&apos;s Top Collector Picks
           </h2>
 
@@ -371,10 +371,10 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
                 setCategoryFilter('');
                 setFeaturedOnly(false);
               }}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+              className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                 !categoryFilter && !featuredOnly
-                  ? 'bg-[#f7f0dc] border-[#d4b872] text-[#191917]'
-                  : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#d4b872] hover:text-[#191917]'
+                  ? 'bg-[#f7f0dc] border-[#b29c62] text-[#191917]'
+                  : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#b29c62] hover:text-[#191917]'
               }`}
             >
               All Picks
@@ -390,10 +390,10 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
                     setFeaturedOnly(false);
                     setCategoryFilter(active ? '' : cat);
                   }}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                  className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                     active
-                      ? 'bg-[#f7f0dc] border-[#d4b872] text-[#191917]'
-                      : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#d4b872] hover:text-[#191917]'
+                      ? 'bg-[#f7f0dc] border-[#b29c62] text-[#191917]'
+                      : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#b29c62] hover:text-[#191917]'
                   }`}
                 >
                   {cat}
@@ -405,10 +405,10 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
               <button
                 type="button"
                 onClick={() => setFeaturedOnly((prev) => !prev)}
-                className={`shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                   featuredOnly
-                    ? 'bg-[#f7f0dc] border-[#d4b872] text-[#191917]'
-                    : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#d4b872] hover:text-[#191917]'
+                    ? 'bg-[#f7f0dc] border-[#b29c62] text-[#191917]'
+                    : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#b29c62] hover:text-[#191917]'
                 }`}
               >
                 <Sparkles className="w-3 h-3 text-[#b29c62]" aria-hidden="true" />
@@ -581,7 +581,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
 
         {/* 4-Column Deal Grid */}
         {status === 'ready' && visibleDeals.length > 0 && (
-          <div className="space-y-7">
+          <div className="space-y-5">
             <div
               data-landmark="card-grid"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch"
@@ -618,18 +618,6 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
             )}
           </div>
         )}
-
-        {/* Affiliate Disclosure Note */}
-        <div
-          role="note"
-          aria-label="Affiliate disclosure"
-          className="flex items-start gap-2.5 px-4 py-2.5 rounded-xl bg-[#f7f2e5] border border-[#e9ddc3] text-xs text-[#5a5b56]"
-        >
-          <Info className="w-4 h-4 text-[#b29c62] shrink-0 mt-0.5" aria-hidden="true" />
-          <p>
-            <strong className="text-[#191917]">Affiliate Disclosure:</strong> Dhrudhi Picks may earn a commission when you purchase through verified affiliate links, at no extra cost to you. Prices and offers are shown as last checked.
-          </p>
-        </div>
       </section>
 
       {/* Bottom Store Strip */}
@@ -639,7 +627,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
         className="w-full border-t border-[#e9ddc3]/80 bg-[#fdfaf1]"
       >
         <div className="max-w-[1072px] mx-auto px-4 sm:px-6 py-3 md:h-[58px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
-          <span className="picks-serif font-bold text-sm text-[#191917] shrink-0">
+          <span className="font-bold text-sm text-[#191917] tracking-tight shrink-0">
             Browse by Top Verified Stores
           </span>
 
@@ -666,6 +654,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
 
           <button
             type="button"
+            data-testid="store-view-all"
             onClick={() => {
               clearFilters();
               document.getElementById('picks-grid')?.scrollIntoView({ behavior: 'smooth' });
@@ -677,6 +666,20 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
           </button>
         </div>
       </section>
+
+      {/* Affiliate Disclosure Note */}
+      <div className="max-w-[1072px] mx-auto px-4 sm:px-6 py-3">
+        <div
+          role="note"
+          aria-label="Affiliate disclosure"
+          className="flex items-start gap-2.5 px-4 py-2.5 rounded-xl bg-[#f7f2e5] border border-[#e9ddc3] text-xs text-[#5a5b56]"
+        >
+          <Info className="w-4 h-4 text-[#b29c62] shrink-0 mt-0.5" aria-hidden="true" />
+          <p>
+            <strong className="text-[#191917]">Affiliate Disclosure:</strong> Dhrudhi Picks may earn a commission when you purchase through verified affiliate links, at no extra cost to you. Prices and offers are shown as last checked.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
