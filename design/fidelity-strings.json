@@ -1,0 +1,47 @@
+{
+  "announcement": "LIVE STREAM: 1,424+ Price Drops Verified Today",
+  "announcementSub": "Next update in 09:42 • 32 new drops",
+  "headerBtn1": "Flash Deals",
+  "headerBtn2": "Join Collector Club",
+  "heroSubtext": "We track 100+ stores every 10 minutes to unearth genuine price drops & hidden coupons.",
+  "trustItems": [
+    "100% Price Checked",
+    "Stacked Coupon Finder",
+    "100+ Verified Stores",
+    "Real-Time Alerts"
+  ],
+  "sectionTitle": "Today's Top Collector Picks",
+  "chips": [
+    "All Hot Picks",
+    "Electronics",
+    "Footwear",
+    "Kitchen & Home",
+    "Kids",
+    "Editorial Favorites"
+  ],
+  "cards": [
+    {
+      "badge": "52% OFF — PRICE DROP",
+      "title": "boAt Earbuds",
+      "price": "₹1,799",
+      "countdown": "Deal Ends: 02h 42m"
+    },
+    {
+      "badge": "43% OFF — LIMITED STOCK",
+      "title": "Nike Shoes",
+      "price": "₹3,399"
+    },
+    {
+      "badge": "38% OFF — LOWEST PRICE",
+      "title": "Philips Air Fryer",
+      "price": "₹5,499"
+    },
+    {
+      "badge": "40% OFF — FAMILY PICK",
+      "title": "FirstCry Stroller",
+      "price": "₹5,999"
+    }
+  ],
+  "storeTitle": "Browse by Top Verified Stores",
+  "storeCta": "View All 100+ Stores"
+}

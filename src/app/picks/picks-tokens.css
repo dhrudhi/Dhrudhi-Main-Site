@@ -1,0 +1,343 @@
+/* Extracted from design/picks-reference.png (see design/tokens-report.md) */
+:root {
+  --picks-bg-page-cream: #fcfbf6;
+  --picks-bg-announcement: #fafafa;
+  --picks-bg-hero-warm: #ede8dc;
+  --picks-bg-card: #ffffff;
+  --picks-bg-card-media: #f8f4eb;
+  --picks-bg-trust-strip: #f7f2e5;
+  --picks-bg-store-strip: #fdfaf1;
+
+  --picks-btn-green-primary: #1b6d56;
+  --picks-btn-green-hover: #164f3c;
+  --picks-btn-gold-start: #f5dc88;
+  --picks-btn-gold-end: #e4c26b;
+  --picks-btn-gold-pill: #f1d081;
+
+  /* Reference gold (#b29c62, 2.59:1 on cream): used for borders, glows, underline strokes, and icons */
+  --picks-accent-gold-raw: #b29c62;
+  /* Lightest gold reaching >= 3.0:1 (3.01:1) on cream for large display headline */
+  --picks-accent-gold-large: #a5905b;
+  /* Lightest gold reaching >= 4.5:1 (4.56:1) on cream for small text */
+  --picks-accent-gold: #827248;
+
+  /* Raw reference badge (#bd9853, 2.70:1 with white): darkened only to #8e723e (4.54:1) for WCAG AA */
+  --picks-badge-discount-raw: #bd9853;
+  --picks-badge-discount: #8e723e;
+
+  --picks-border-gold: #e9ddc3;
+  --picks-border-gold-strong: #b29c62;
+  --picks-border-card: #e8e2d3;
+
+  --picks-text-primary: #191917;
+  --picks-text-muted: #5a5b56;
+  --picks-pulse-dot: #1f8a5b;
+
+  --picks-radius-card: 16px;
+  --picks-radius-pill: 9999px;
+  --picks-shadow-card: 0 2px 10px -2px rgba(25, 25, 23, 0.05);
+  --picks-shadow-card-hover: 0 14px 30px -8px rgba(146, 102, 29, 0.24), 0 0 0 1px #b29c62;
+
+  --amazon-clear-x: 12px;
+  --amazon-clear-y: 6px;
+}
+
+html:has(.picks-theme) {
+  font-size: clamp(16px, calc(10px + 0.4vw), 22px);
+}
+
+html:has(.picks-theme),
+body:has(.picks-theme) {
+  overflow-x: hidden;
+  background: var(--picks-bg-page-cream) !important;
+  color: var(--picks-text-primary) !important;
+}
+
+.picks-container {
+  width: 100%;
+  max-width: 67rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .picks-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1520px) {
+  .picks-container {
+    max-width: 82rem;
+  }
+}
+
+.picks-theme {
+  background-color: var(--picks-bg-page-cream);
+  color: var(--picks-text-primary);
+  font-family: var(--font-picks-sans, 'Inter', system-ui, -apple-system, sans-serif);
+}
+
+.picks-serif {
+  font-family: var(--font-picks-serif, 'Playfair Display', Georgia, serif);
+}
+
+/* Pulsing live dot */
+@keyframes picks-pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.75; }
+  70% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+.picks-pulse-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+}
+
+.picks-pulse-dot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: var(--picks-pulse-dot);
+  animation: picks-pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.picks-pulse-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--picks-pulse-dot);
+}
+
+/* Hero background radial glows (18s and 24s) */
+@keyframes picks-glow-drift-a {
+  0% { transform: translate3d(0px, 0px, 0) scale(1); }
+  100% { transform: translate3d(28px, -18px, 0) scale(1.06); }
+}
+
+@keyframes picks-glow-drift-b {
+  0% { transform: translate3d(0px, 0px, 0) scale(1); }
+  100% { transform: translate3d(-24px, 16px, 0) scale(1.08); }
+}
+
+.picks-glow-a {
+  animation: picks-glow-drift-a 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.picks-glow-b {
+  animation: picks-glow-drift-b 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Upward drifting gold particles */
+@keyframes picks-particle-rise {
+  0% { transform: translate3d(0, 12px, 0); opacity: 0; }
+  20% { opacity: 0.45; }
+  80% { opacity: 0.35; }
+  100% { transform: translate3d(0, -110px, 0); opacity: 0; }
+}
+
+.picks-particles-layer {
+  contain: paint;
+  pointer-events: none;
+}
+
+.picks-particle {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(178, 156, 98, 0.55) 0%, rgba(178, 156, 98, 0) 72%);
+  animation: picks-particle-rise 10s linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Hero artwork edge mask + gentle entrance (>=0.85 opacity) + 7s +/-6px float */
+@keyframes picks-hero-enter {
+  0% { transform: translate3d(0, 10px, 0) scale(0.985); opacity: 0.88; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes picks-float {
+  0%, 100% { transform: translate3d(0, -6px, 0); }
+  50% { transform: translate3d(0, 6px, 0); }
+}
+
+.picks-hero-mask {
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 52% 52%, #000 48%, transparent 88%);
+  mask-image: radial-gradient(ellipse 68% 66% at 52% 52%, #000 48%, transparent 88%);
+}
+
+.picks-hero-float {
+  animation: picks-hero-enter 550ms cubic-bezier(0.16, 1, 0.3, 1) 1 both,
+    picks-float 7s ease-in-out 550ms infinite;
+  will-change: transform;
+}
+
+/* Soft diagonal light sweep across hero artwork (~9s) */
+@keyframes picks-light-sweep {
+  0%, 72% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  82% { opacity: 0.45; }
+  100% { transform: translateX(220%) skewX(-20deg); opacity: 0; }
+}
+
+.picks-hero-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 235, 0.65), transparent);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  animation: picks-light-sweep 9s ease-in-out infinite;
+}
+
+/* Hero text staggered fade-up (80ms steps, starts >= 0.88 opacity so LCP is instant) */
+@keyframes picks-fade-up {
+  0% { transform: translate3d(0, 8px, 0); opacity: 0.88; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+.picks-stagger-1 { animation: picks-fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both; }
+.picks-stagger-2 { animation: picks-fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both; }
+.picks-stagger-3 { animation: picks-fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both; }
+.picks-stagger-4 { animation: picks-fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both; }
+
+/* Brush underline draw (~700ms) + single gold accent shimmer */
+@keyframes picks-brush-draw {
+  0% { stroke-dashoffset: 240; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.picks-brush-path {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 0;
+  animation: picks-brush-draw 700ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+@keyframes picks-gold-shimmer {
+  0% { background-position: -120% 0; }
+  100% { background-position: 220% 0; }
+}
+
+.picks-gold-shimmer {
+  background: linear-gradient(90deg, #a5905b 0%, #c8ad68 45%, #a5905b 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: picks-gold-shimmer 2.2s ease-in-out 500ms 1 both;
+}
+
+/* Faint CTA ring pulse every ~6s (pseudo-element, not box-shadow) */
+@keyframes picks-cta-ring {
+  0%, 72% { transform: scale(1); opacity: 0; }
+  78% { transform: scale(1.02); opacity: 0.45; }
+  100% { transform: scale(1.12, 1.24); opacity: 0; }
+}
+
+.picks-cta-pulse {
+  position: relative;
+}
+
+.picks-cta-pulse::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 1.5px solid #1b6d56;
+  pointer-events: none;
+  animation: picks-cta-ring 6s ease-out infinite;
+}
+
+/* Pause looping animations when hero is off-screen or tab is hidden */
+.picks-motion-paused .picks-glow-a,
+.picks-motion-paused .picks-glow-b,
+.picks-motion-paused .picks-particle,
+.picks-motion-paused .picks-hero-float,
+.picks-motion-paused .picks-hero-sweep::after,
+.picks-motion-paused .picks-cta-pulse::before,
+.picks-motion-paused .picks-pulse-dot::before {
+  animation-play-state: paused !important;
+}
+
+/* Scroll reveal below hero (IntersectionObserver, 60ms stagger) */
+.picks-reveal {
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 420ms ease;
+}
+
+.picks-reveal-pending {
+  opacity: 0.01;
+  transform: translate3d(0, 12px, 0);
+}
+
+.picks-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Card base + hover/focus state */
+.picks-card {
+  background-color: var(--picks-bg-card);
+  border: 1px solid var(--picks-border-card);
+  border-radius: var(--picks-radius-card);
+  box-shadow: var(--picks-shadow-card);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+}
+
+.picks-card:hover,
+.picks-card:focus-within {
+  transform: translateY(-4px);
+  border-color: var(--picks-border-gold-strong);
+  box-shadow: var(--picks-shadow-card-hover);
+}
+
+/* CSS-only button click/hover ripple */
+.picks-btn-ripple {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.picks-btn-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.32) 0%, transparent 65%);
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 320ms ease, opacity 320ms ease;
+  pointer-events: none;
+}
+
+.picks-btn-ripple:active::after {
+  transform: scale(2.2);
+  opacity: 1;
+  transition: transform 0ms, opacity 0ms;
+}
+
+/* Respect prefers-reduced-motion: disable ALL animation so document.getAnimations() is empty */
+@media (prefers-reduced-motion: reduce) {
+  .picks-theme *,
+  .picks-theme *::before,
+  .picks-theme *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .picks-card:hover,
+  .picks-card:focus-within {
+    transform: none !important;
+  }
+
+  .picks-reveal-pending {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

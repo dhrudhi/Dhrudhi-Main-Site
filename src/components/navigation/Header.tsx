@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ExternalLink } from 'lucide-react';
 
@@ -82,6 +83,16 @@ export default function Header() {
                   {item.name}
                 </motion.a>
               ))}
+              <Link
+                href="/picks/"
+                className={`font-medium transition-colors duration-300 ${
+                  isScrolled
+                    ? 'text-teal-700 hover:text-teal-800'
+                    : 'text-teal-200 hover:text-white'
+                }`}
+              >
+                Picks
+              </Link>
             </nav>
 
             {/* Desktop CTA Button */}
@@ -173,6 +184,13 @@ export default function Header() {
                         {item.name}
                       </motion.a>
                     ))}
+                    <Link
+                      href="/picks/"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="block py-3 px-4 text-teal-700 hover:text-teal-800 hover:bg-teal-50 rounded-2xl font-semibold transition-all duration-300"
+                    >
+                      Picks
+                    </Link>
                   </div>
 
                   {/* Mobile CTA Button */}
