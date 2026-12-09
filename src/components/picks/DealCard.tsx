@@ -1,13 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { Tag, Clock, CreditCard, ArrowRight, Package, TrendingDown } from 'lucide-react';
 import type { PublicDeal } from '@/lib/deals/dealTypes';
 import {
   formatCheckedTimestamp,
   formatInrPrice,
-  getDealDetailHref,
   getDisplayPrice,
 } from '@/lib/deals/dealFormatters';
 import MarketplaceBadge from './MarketplaceBadge';
@@ -139,13 +137,8 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
             </p>
           )}
           <h3 className="text-[13px] font-semibold text-[#191917] leading-tight line-clamp-2 min-h-[2rem]">
-            <Link
-              href={getDealDetailHref(deal.id)}
-              aria-label={`View Deal: ${deal.title}`}
-              className="hover:text-[#1b6d56] transition-colors focus:outline-none focus:underline"
-            >
-              {deal.title}
-            </Link>
+            {/* No detail page yet: the title is plain text until /picks/deal exists. */}
+            {deal.title}
           </h3>
         </div>
 
@@ -254,13 +247,13 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           ) : (
-            <Link
-              href={getDealDetailHref(deal.id)}
-              className="picks-btn-ripple w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1b6d56] hover:bg-[#164f3c] text-white text-xs font-semibold tracking-wide shadow-xs"
+            <span
+              data-testid="deal-link-unavailable"
+              aria-disabled="true"
+              className="w-full inline-flex items-center justify-center px-3 py-1.5 rounded-xl bg-[#e8e2d3] text-[#5a5b56] text-xs font-semibold tracking-wide"
             >
-              <span>View Deal</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
+              Link unavailable
+            </span>
           )}
 
           <div className="min-h-[26px] flex items-start justify-center text-[10px] text-[#5a5b56] text-center leading-[1.3]">

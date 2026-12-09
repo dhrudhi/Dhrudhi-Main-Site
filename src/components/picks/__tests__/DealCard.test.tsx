@@ -70,8 +70,10 @@ describe('DealCard', () => {
     expect(screen.getByText('10% instant discount on ICICI Credit Cards')).toBeInTheDocument();
     expect(screen.getByText(/Checked /)).toBeInTheDocument();
 
-    const viewDealLink = screen.getByRole('link', { name: /View Deal/i });
-    expect(viewDealLink).toHaveAttribute('href', '/picks/deal/?id=firestore-doc-uuid-1');
+    // No /picks/deal route exists yet, so no link may point there.
+    for (const link of screen.queryAllByRole('link')) {
+      expect(link.getAttribute('href') ?? '').not.toContain('/picks/deal');
+    }
 
     const img = screen.getByRole('img', { name: 'Bose QuietComfort' });
     expect(img).toHaveAttribute('src', 'https://storage.googleapis.com/demo-bucket/deal-images/ab/bose.webp');
@@ -107,10 +109,8 @@ describe('DealCard', () => {
 
     expect(screen.queryByRole('link', { name: /Buy Now/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Buy Now/i })).not.toBeInTheDocument();
-    const links = screen.getAllByRole('link');
-    for (const link of links) {
-      expect(link.getAttribute('href')).toBe('/picks/deal/?id=firestore-doc-uuid-1');
-    }
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    expect(screen.getByTestId('deal-link-unavailable')).toBeInTheDocument();
   });
 
   it('4. omits missing prices, MRP, discount, and coupon fields without inventing values', () => {
@@ -131,7 +131,7 @@ describe('DealCard', () => {
     expect(screen.queryByText(/OFF/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Coupon:/)).not.toBeInTheDocument();
     expect(screen.queryByText(/₹/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /View Deal/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /View Deal/i })).not.toBeInTheDocument();
   });
 
   it('5. formats expiry > 7 days away as "Ends DD MMM YYYY"', () => {
