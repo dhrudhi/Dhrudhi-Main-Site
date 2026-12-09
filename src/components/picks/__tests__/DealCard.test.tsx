@@ -133,4 +133,15 @@ describe('DealCard', () => {
     expect(screen.queryByText(/₹/)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /View Deal/i })).toBeInTheDocument();
   });
+
+  it('5. formats expiry > 7 days away as "Ends DD MMM YYYY"', () => {
+    render(
+      <DealCard
+        deal={makeDeal({
+          expiresAt: '2026-12-31T18:29:59.000Z',
+        })}
+      />,
+    );
+    expect(screen.getByText('Ends 31 Dec 2026')).toBeInTheDocument();
+  });
 });

@@ -3,10 +3,13 @@ import PicksCatalog from '@/components/picks/PicksCatalog';
 import PicksShell from '@/components/picks/PicksShell';
 import { PICKS_PREVIEW_FIXTURES } from '@/lib/deals/picksFixtures';
 
+const picksNoindex = process.env.NEXT_PUBLIC_PICKS_NOINDEX !== 'false';
+
 export const metadata: Metadata = {
   title: 'Dhrudhi Picks — Curated Indian Deals & Verified Offers',
   description:
     'Discover verified price drops, coupon offers, and bank discounts across trusted Indian marketplaces on Dhrudhi Picks.',
+  ...(picksNoindex ? { robots: { index: false, follow: false } } : {}),
   alternates: {
     canonical: 'https://dhrudhi.in/picks/',
   },

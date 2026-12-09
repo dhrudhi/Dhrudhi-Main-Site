@@ -168,4 +168,32 @@ describe('Picks honesty & production build guards', () => {
       }
     }
   });
+
+  it('exports all legal/info routes, sitemap.xml, robots.txt, and /picks noindex when NEXT_PUBLIC_PICKS_NOINDEX is default true', () => {
+    if (!fs.existsSync(OUT_DIR)) {
+      return;
+    }
+
+    const requiredRoutes = [
+      'about/index.html',
+      'contact/index.html',
+      'privacy/index.html',
+      'affiliate-disclosure/index.html',
+      'terms/index.html',
+      'editorial-policy/index.html',
+      'sitemap.xml',
+      'robots.txt',
+    ];
+    for (const rel of requiredRoutes) {
+      expect(fs.existsSync(path.join(OUT_DIR, rel))).toBe(true);
+    }
+
+    if (process.env.NEXT_PUBLIC_PICKS_NOINDEX !== 'false') {
+      const robotsTxt = fs.readFileSync(path.join(OUT_DIR, 'robots.txt'), 'utf8');
+      expect(robotsTxt).toContain('Disallow: /picks/');
+
+      const picksHtml = fs.readFileSync(path.join(OUT_DIR, 'picks', 'index.html'), 'utf8');
+      expect(picksHtml).toContain('noindex');
+    }
+  });
 });

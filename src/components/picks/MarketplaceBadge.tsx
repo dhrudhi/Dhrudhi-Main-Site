@@ -133,7 +133,10 @@ export default function MarketplaceBadge({
     );
   }
 
-  const heightClass = variant === 'strip' ? 'h-[28px]' : 'h-[24px]';
+  const heightClass =
+    variant === 'strip'
+      ? 'h-[26px] w-auto max-w-[112px]'
+      : 'h-[22px] w-auto max-w-[100px]';
 
   return (
     <span className={`inline-flex items-center ${className}`}>
@@ -144,11 +147,11 @@ export default function MarketplaceBadge({
         alt=""
         aria-hidden="true"
         width={96}
-        height={variant === 'strip' ? 28 : 24}
+        height={variant === 'strip' ? 26 : 22}
         loading="lazy"
         decoding="async"
         onError={() => setLogoFailed(true)}
-        className={`${heightClass} w-auto max-w-[110px] object-contain`}
+        className={`${heightClass} object-contain`}
       />
       <span className="sr-only">{marketplace}</span>
     </span>

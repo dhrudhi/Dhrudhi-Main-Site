@@ -33,12 +33,22 @@ function formatExpiryRemaining(expiresAt: string | null): string | null {
   if (!Number.isFinite(targetMs)) return null;
   const diffMs = targetMs - Date.now();
   if (diffMs <= 0) return null;
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  if (diffMs > sevenDaysMs) {
+    const formatted = new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'Asia/Kolkata',
+    }).format(new Date(targetMs));
+    return `Ends ${formatted}`;
+  }
   const totalMinutes = Math.floor(diffMs / 60000);
   const days = Math.floor(totalMinutes / (60 * 24));
   const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
   const minutes = totalMinutes % 60;
-  if (days > 0) return `${days}d ${hours}h`;
-  return `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
+  if (days > 0) return `Deal ends in ${days}d ${hours}h`;
+  return `Deal ends in ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
 }
 
 function buildSparklinePoints(observations: PriceObservation[]): string {
@@ -221,8 +231,18 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
           </div>
         )}
 
-        {/* Footer CTA + Disclosure + Optional Real Expiry */}
-        <div className="mt-auto pt-1 space-y-1">
+        {/* Footer CTA + Disclosure (uniform height so Claim Deal shares one baseline across cards) */}
+        <div className="mt-auto pt-1 space-y-1.5">
+          {expiryRemaining && (
+            <div
+              data-testid="deal-expiry"
+              className="flex items-center justify-center gap-1 text-[10px] font-medium text-[#827248] leading-tight"
+            >
+              <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>{expiryRemaining}</span>
+            </div>
+          )}
+
           {canClaimDirectly && deal.affiliateUrl ? (
             <a
               href={deal.affiliateUrl}
@@ -243,9 +263,9 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
             </Link>
           )}
 
-          <div className="flex flex-col items-center gap-0.5 text-[10px] text-[#5a5b56] text-center leading-tight">
+          <div className="min-h-[26px] flex items-start justify-center text-[10px] text-[#5a5b56] text-center leading-[1.3]">
             {canClaimDirectly ? (
-              <span data-testid="deal-disclosure" className="truncate max-w-full">
+              <span data-testid="deal-disclosure" className="break-words">
                 Affiliate link - Checked {checkedText ?? 'recently'}, may change
               </span>
             ) : checkedText ? (
@@ -254,16 +274,6 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
                 <span>Checked {checkedText}</span>
               </span>
             ) : null}
-
-            {expiryRemaining && (
-              <span
-                data-testid="deal-expiry"
-                className="inline-flex items-center gap-1 font-medium text-[#827248]"
-              >
-                <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>Deal ends in {expiryRemaining}</span>
-              </span>
-            )}
           </div>
         </div>
       </div>

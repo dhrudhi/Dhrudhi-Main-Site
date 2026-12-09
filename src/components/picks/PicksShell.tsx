@@ -139,12 +139,30 @@ export default function PicksShell({ children }: PicksShellProps) {
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-5 text-xs font-medium shrink-0">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium shrink-0">
               <Link href="/" className="hover:text-[#1b6d56] transition-colors">
                 Home
               </Link>
               <Link href="/picks/" className="hover:text-[#1b6d56] transition-colors">
                 All Deals
+              </Link>
+              <Link href="/about/" className="hover:text-[#1b6d56] transition-colors">
+                About
+              </Link>
+              <Link href="/contact/" className="hover:text-[#1b6d56] transition-colors">
+                Contact
+              </Link>
+              <Link href="/privacy/" className="hover:text-[#1b6d56] transition-colors">
+                Privacy
+              </Link>
+              <Link href="/affiliate-disclosure/" className="hover:text-[#1b6d56] transition-colors">
+                Affiliate Disclosure
+              </Link>
+              <Link href="/terms/" className="hover:text-[#1b6d56] transition-colors">
+                Terms
+              </Link>
+              <Link href="/editorial-policy/" className="hover:text-[#1b6d56] transition-colors">
+                Editorial Policy
               </Link>
             </div>
           </div>

@@ -37,7 +37,7 @@ export const PICKS_PREVIEW_FIXTURES: PreviewDeal[] = [
     imageStatus: 'MISSING',
     sourceUpdatedAt: '2026-12-09T06:00:00.000Z',
     publishedAt: '2026-12-09T06:00:00.000Z',
-    expiresAt: '2027-12-31T23:59:59.000Z',
+    expiresAt: '2026-12-31T18:29:59.000Z',
     status: 'PUBLISHED',
     updatedAt: '2026-12-09T06:00:00.000Z',
     publicUrl: 'https://dhrudhi.in/picks/deal?id=preview-deal-1',

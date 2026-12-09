@@ -45,8 +45,8 @@
 html:has(.picks-theme),
 body:has(.picks-theme) {
   overflow-x: hidden;
-  background: var(--picks-bg-page-cream);
-  color: var(--picks-text-primary);
+  background: var(--picks-bg-page-cream) !important;
+  color: var(--picks-text-primary) !important;
 }
 
 .picks-theme {
