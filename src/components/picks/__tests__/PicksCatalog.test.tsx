@@ -197,12 +197,12 @@ describe('PicksCatalog', () => {
   });
 
   it('12, 13 & 14. handles Load More loading/error states, deduplication, and cursor advancement past expired-only batches', async () => {
-    // 20 valid items for page 1 + 1 extra -> hasMore = true
-    const page1Snaps = Array.from({ length: 21 }, (_, i) =>
+    // 24 valid items for page 1 + 1 extra -> hasMore = true
+    const page1Snaps = Array.from({ length: 25 }, (_, i) =>
       makeSnap(`p1-${i}`, makeRawDeal(`p1-${i}`, { title: `Page1 Deal ${i}` })),
     );
-    // Page 2: 20 expired items + 1 extra -> loadDealsBatch skips past it using cursor p2-19!
-    const page2ExpiredSnaps = Array.from({ length: 21 }, (_, i) =>
+    // Page 2: 24 expired items + 1 extra -> loadDealsBatch skips past it using cursor p2-23!
+    const page2ExpiredSnaps = Array.from({ length: 25 }, (_, i) =>
       makeSnap(`p2-${i}`, makeRawDeal(`p2-${i}`, { title: `Expired ${i}`, expiresAt: '2020-01-01T00:00:00.000Z' })),
     );
     // Page 3: duplicate of p1-0 + new valid deal p3-0

@@ -10,7 +10,7 @@ service cloud.firestore {
     // and by collector tombstones (UNPUBLISHED / EXPIRED).
     match /publishedDeals/{dealId} {
       allow get: if resource == null || resource.data.status == "PUBLISHED";
-      allow list: if resource.data.status == "PUBLISHED";
+      allow list: if resource.data.status == "PUBLISHED" && request.query.limit <= 50;
       allow create, update, delete: if false;
     }
 

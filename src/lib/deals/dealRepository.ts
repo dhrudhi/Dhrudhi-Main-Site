@@ -20,8 +20,8 @@ import type {
 import { isValidDocumentId, validatePublicDealDocument } from './dealValidation';
 
 export const PUBLISHED_DEALS_COLLECTION = 'publishedDeals';
-export const DEFAULT_DEALS_PAGE_SIZE = 20;
-export const MAX_DEALS_PAGE_SIZE = 50;
+export const DEFAULT_DEALS_PAGE_SIZE = 24;
+export const MAX_DEALS_PAGE_SIZE = 49;
 
 export interface RawDealSnapshot {
   id: string;

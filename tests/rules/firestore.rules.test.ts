@@ -134,6 +134,55 @@ describe('Firestore security rules (publishedDeals)', () => {
     await assertFails(getDocs(q));
   });
 
+  it('5b. denies list without a limit and denies limit 51; allows limit 50', async () => {
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    await assertFails(
+      getDocs(query(collection(anonDb, 'publishedDeals'), where('status', '==', 'PUBLISHED'))),
+    );
+    await assertFails(
+      getDocs(
+        query(
+          collection(anonDb, 'publishedDeals'),
+          where('status', '==', 'PUBLISHED'),
+          limit(51),
+        ),
+      ),
+    );
+    const ok = await assertSucceeds(
+      getDocs(
+        query(
+          collection(anonDb, 'publishedDeals'),
+          where('status', '==', 'PUBLISHED'),
+          orderBy('publishedAt', 'desc'),
+          limit(50),
+        ),
+      ),
+    );
+    expect(ok.size).toBe(1);
+  });
+
+  it('5c. denies list of UNPUBLISHED or EXPIRED deals', async () => {
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    await assertFails(
+      getDocs(
+        query(
+          collection(anonDb, 'publishedDeals'),
+          where('status', '==', 'UNPUBLISHED'),
+          limit(10),
+        ),
+      ),
+    );
+    await assertFails(
+      getDocs(
+        query(
+          collection(anonDb, 'publishedDeals'),
+          where('status', '==', 'EXPIRED'),
+          limit(10),
+        ),
+      ),
+    );
+  });
+
   it('6. denies anonymous create, update, and delete', async () => {
     const anonDb = testEnv.unauthenticatedContext().firestore();
     await assertFails(
