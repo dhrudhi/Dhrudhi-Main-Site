@@ -30,9 +30,27 @@ interface PicksCatalogProps {
 
 const FEATURED_STORES = ['Amazon', 'Flipkart', 'Myntra', 'AJIO', 'FirstCry', 'Croma'] as const;
 
+const HERO_PARTICLES = [
+  { left: '8%', bottom: '10%', size: 8, delay: '0s', dur: '11s', mobile: true },
+  { left: '16%', bottom: '22%', size: 6, delay: '-2.5s', dur: '9.5s', mobile: true },
+  { left: '25%', bottom: '6%', size: 10, delay: '-4s', dur: '12s', mobile: false },
+  { left: '34%', bottom: '18%', size: 7, delay: '-1.2s', dur: '10s', mobile: true },
+  { left: '42%', bottom: '12%', size: 5, delay: '-6s', dur: '9s', mobile: false },
+  { left: '48%', bottom: '25%', size: 9, delay: '-3.1s', dur: '11.5s', mobile: false },
+  { left: '55%', bottom: '8%', size: 6, delay: '-5.4s', dur: '10.5s', mobile: true },
+  { left: '63%', bottom: '16%', size: 8, delay: '-0.8s', dur: '12.5s', mobile: false },
+  { left: '71%', bottom: '10%', size: 7, delay: '-7.2s', dur: '9.8s', mobile: true },
+  { left: '78%', bottom: '20%', size: 10, delay: '-2s', dur: '11.2s', mobile: false },
+  { left: '84%', bottom: '6%', size: 6, delay: '-4.8s', dur: '10.2s', mobile: true },
+  { left: '89%', bottom: '15%', size: 8, delay: '-6.5s', dur: '12s', mobile: false },
+  { left: '93%', bottom: '24%', size: 5, delay: '-1.8s', dur: '9.2s', mobile: false },
+  { left: '52%', bottom: '4%', size: 7, delay: '-8.1s', dur: '10.8s', mobile: false },
+] as const;
+
 export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProps = {}) {
   const summaryCtx = usePicksSummary();
   const setSummary = summaryCtx?.setSummary;
+  const isPreviewMode = Boolean(previewDeals && previewDeals.length > 0);
 
   const [deals, setDeals] = useState<DealCardDeal[]>([]);
   const [status, setStatus] = useState<CatalogStatus>('loading');
@@ -45,14 +63,102 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
   const [marketplaceFilter, setMarketplaceFilter] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('');
   const [featuredOnly, setFeaturedOnly] = useState(false);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
-  const heroImgRef = useRef<HTMLImageElement | null>(null);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [belowHeroVisible, setBelowHeroVisible] = useState(true);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const heroParallaxRef = useRef<HTMLDivElement | null>(null);
+  const glowARef = useRef<HTMLDivElement | null>(null);
+  const glowBRef = useRef<HTMLDivElement | null>(null);
+  const gridSectionRef = useRef<HTMLElement | null>(null);
 
+  // Pause hero looping animations when off-screen or tab hidden; rAF pointer parallax on fine pointers
   useEffect(() => {
-    const img = heroImgRef.current;
-    if (img && img.complete && img.naturalWidth === 0) {
-      setHeroImgFailed(true);
+    if (typeof window === 'undefined') return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    let heroInView = true;
+    const updatePaused = () => {
+      setHeroPaused(document.hidden || !heroInView);
+    };
+    document.addEventListener('visibilitychange', updatePaused);
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined' && heroSectionRef.current) {
+      io = new IntersectionObserver(
+        (entries) => {
+          heroInView = entries[0]?.isIntersecting ?? true;
+          updatePaused();
+        },
+        { threshold: 0.05 },
+      );
+      io.observe(heroSectionRef.current);
     }
+
+    const isFinePointer = window.matchMedia?.('(pointer: fine)').matches;
+    let rafId = 0;
+    let targetX = 0;
+    let targetY = 0;
+    const onPointerMove = (e: PointerEvent) => {
+      const el = heroSectionRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      targetX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+      targetY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          if (heroParallaxRef.current) {
+            heroParallaxRef.current.style.transform = `translate3d(${(targetX * 10).toFixed(1)}px, ${(targetY * 10).toFixed(1)}px, 0)`;
+          }
+          if (glowARef.current) {
+            glowARef.current.style.transform = `translate3d(${(-targetX * 16).toFixed(1)}px, ${(-targetY * 16).toFixed(1)}px, 0)`;
+          }
+          if (glowBRef.current) {
+            glowBRef.current.style.transform = `translate3d(${(-targetX * 12).toFixed(1)}px, ${(-targetY * 12).toFixed(1)}px, 0)`;
+          }
+        });
+      }
+    };
+
+    const heroEl = heroSectionRef.current;
+    if (isFinePointer && heroEl) {
+      heroEl.addEventListener('pointermove', onPointerMove, { passive: true });
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', updatePaused);
+      io?.disconnect();
+      if (isFinePointer && heroEl) {
+        heroEl.removeEventListener('pointermove', onPointerMove);
+      }
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Below-hero scroll reveal (IntersectionObserver, no scroll listeners)
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const el = gridSectionRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) {
+      setBelowHeroVisible(true);
+      return;
+    }
+    setBelowHeroVisible(false);
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setBelowHeroVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   const [knownMarketplaces, setKnownMarketplaces] = useState<string[]>([]);
@@ -237,48 +343,107 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
     <div className="w-full">
       {/* Hero Section */}
       <section
+        ref={heroSectionRef}
         aria-label="Featured introduction"
-        className="w-full border-b border-[#e9ddc3]/50"
+        className={`relative w-full overflow-hidden ${heroPaused ? 'picks-motion-paused' : ''}`}
         style={{
-          background: 'linear-gradient(180deg, #fcfbf6 0%, #f5f1e6 100%)',
+          background:
+            'linear-gradient(180deg, #fcfbf6 0%, #ede8dc 62%, rgba(237,232,220,0.5) 82%, #fcfbf6 100%)',
         }}
       >
-        <div className="max-w-[1072px] mx-auto px-4 sm:px-6 pt-1 pb-5 grid grid-cols-1 md:grid-cols-12 items-start gap-6">
+        {/* Radial drifting gold glows */}
+        <div
+          ref={glowARef}
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 left-[12%] w-[420px] h-[320px] rounded-full blur-3xl opacity-55"
+          style={{
+            background: 'radial-gradient(circle, rgba(228,194,107,0.34) 0%, transparent 70%)',
+          }}
+        >
+          <div className="picks-glow-a w-full h-full rounded-full" />
+        </div>
+        <div
+          ref={glowBRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-10 right-[8%] w-[460px] h-[340px] rounded-full blur-3xl opacity-50"
+          style={{
+            background: 'radial-gradient(circle, rgba(178,156,98,0.28) 0%, transparent 70%)',
+          }}
+        >
+          <div className="picks-glow-b w-full h-full rounded-full" />
+        </div>
+
+        {/* Static inline SVG grain overlay (~3.5% opacity) */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.035]"
+        >
+          <filter id="picks-hero-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#picks-hero-grain)" />
+        </svg>
+
+        {/* Upward drifting gold particles (14 desktop, 6 mobile) */}
+        <div aria-hidden="true" className="picks-particles-layer absolute inset-0 overflow-hidden">
+          {HERO_PARTICLES.map((p, idx) => (
+            <span
+              key={idx}
+              className={`picks-particle ${p.mobile ? 'block' : 'hidden md:block'}`}
+              style={{
+                left: p.left,
+                bottom: p.bottom,
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                animationDelay: p.delay,
+                animationDuration: p.dur,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="relative z-10 max-w-[1072px] mx-auto px-4 sm:px-6 pt-2 pb-10 grid grid-cols-1 md:grid-cols-12 items-center gap-6">
           <div className="md:col-span-6 space-y-2.5 min-w-0">
             <h1
               data-landmark="hero-headline"
               className="picks-serif font-bold text-[34px] sm:text-[40px] md:text-[44px] leading-[1.06] tracking-[-0.02em] text-[#191917]"
             >
-              Deals worth{' '}
-              <em className="relative inline-block italic text-[#a5905b]">
-                your money.
-                <svg
-                  viewBox="0 0 220 14"
-                  fill="none"
-                  aria-hidden="true"
-                  className="absolute -bottom-1.5 left-0 w-full h-3 pointer-events-none"
-                >
-                  <path
-                    d="M3 10.5C58 4.2 146 2.8 217 8.5"
-                    stroke="#b29c62"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </em>
+              <span className="picks-stagger-1 inline-block">
+                Deals worth{' '}
+                <em className="picks-gold-shimmer relative inline-block italic text-[#a5905b]">
+                  your money.
+                  <svg
+                    viewBox="0 0 220 14"
+                    fill="none"
+                    aria-hidden="true"
+                    className="absolute -bottom-1.5 left-0 w-full h-3 pointer-events-none"
+                  >
+                    <path
+                      d="M3 10.5C58 4.2 146 2.8 217 8.5"
+                      stroke="#b29c62"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      className="picks-brush-path"
+                    />
+                  </svg>
+                </em>
+              </span>
               <br />
-              Handpicked daily.
+              <span className="picks-stagger-2 inline-block">Handpicked daily.</span>
             </h1>
 
-            <p data-landmark="hero-subtext" className="text-[15px] text-[#5a5b56] leading-relaxed max-w-md">
+            <p
+              data-landmark="hero-subtext"
+              className="picks-stagger-3 text-[15px] text-[#5a5b56] leading-relaxed max-w-md"
+            >
               Handpicked deals from trusted Indian marketplaces. Every price shows when we last checked it.
             </p>
 
-            <div className="pt-2.5">
+            <div className="picks-stagger-4 pt-2">
               <a
                 href="#picks-grid"
                 data-landmark="hero-cta"
-                className="picks-btn-ripple inline-flex items-center gap-2.5 px-6 h-[42px] rounded-xl bg-[#1b6d56] hover:bg-[#164f3c] text-white text-[14px] font-semibold shadow-sm"
+                className="picks-btn-ripple picks-cta-pulse inline-flex items-center gap-2.5 px-6 h-[42px] rounded-xl bg-[#1b6d56] hover:bg-[#164f3c] text-white text-[14px] font-semibold shadow-sm"
               >
                 <span>Explore Today&apos;s Drops</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -287,42 +452,28 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
           </div>
 
           <div className="md:col-span-6 flex justify-center md:justify-end min-w-0">
-            <div className="picks-hero-float relative w-full max-w-[440px]">
-              {!heroImgFailed ? (
-                // eslint-disable-next-line @next/next/no-img-element
+            <div ref={heroParallaxRef} className="relative w-full max-w-[520px]">
+              <div className="picks-hero-float picks-hero-sweep relative overflow-hidden rounded-2xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  ref={heroImgRef}
-                  src="/picks/hero.webp"
-                  alt="Curated deals from trusted Indian marketplaces"
-                  width={440}
-                  height={230}
+                  src="/picks/hero-1200.webp"
+                  srcSet="/picks/hero-800.webp 800w, /picks/hero-1200.webp 1200w, /picks/hero-1800.webp 1800w"
+                  sizes="(max-width: 767px) 92vw, 520px"
+                  alt="Curated products including a laptop, wireless headphones, smartwatch, handbag, sunglasses, camera, and espresso maker displayed on marble and gold-rimmed pedestals"
+                  width={520}
+                  height={346}
+                  fetchPriority="high"
                   decoding="async"
-                  onError={() => setHeroImgFailed(true)}
-                  className="w-full h-[230px] rounded-2xl object-contain"
+                  className="picks-hero-mask w-full h-auto object-contain"
                 />
-              ) : (
-                <div
-                  className="w-full h-[230px] rounded-2xl border border-[#e9ddc3] flex flex-col items-center justify-center p-6 text-center gap-2"
-                  style={{
-                    background: 'radial-gradient(circle at 50% 45%, #fffdf8 0%, #efe6d0 100%)',
-                  }}
-                >
-                  <Sparkles className="w-8 h-8 text-[#b29c62]" aria-hidden="true" />
-                  <p className="picks-serif font-bold text-lg text-[#191917]">
-                    Curated Daily Picks
-                  </p>
-                  <p className="text-xs text-[#5a5b56] max-w-[260px]">
-                    Verified price drops, coupons, and bank offers across Indian marketplaces
-                  </p>
-                </div>
-              )}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Trust Strip */}
-      <section aria-label="Why Dhrudhi Picks" className="max-w-[1072px] mx-auto px-4 sm:px-6 mt-2.5 relative z-10">
+      <section aria-label="Why Dhrudhi Picks" className="max-w-[1072px] mx-auto px-4 sm:px-6 -mt-6 relative z-20">
         <div
           data-landmark="trust-strip"
           className="rounded-2xl border border-[#e9ddc3] shadow-xs px-4 py-3.5 md:h-[56px] flex items-center"
@@ -350,9 +501,10 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
 
       {/* Main Catalog Section */}
       <section
+        ref={gridSectionRef}
         id="picks-grid"
         aria-label="Today's Top Collector Picks"
-        className="w-full max-w-[1072px] mx-auto px-4 sm:px-6 pt-9 pb-2 space-y-3.5 overflow-x-hidden"
+        className={`picks-reveal ${belowHeroVisible ? 'picks-reveal-visible' : 'picks-reveal-pending'} w-full max-w-[1072px] mx-auto px-4 sm:px-6 pt-9 pb-2 space-y-3.5 overflow-x-hidden`}
       >
         {/* Section Title + Category Chips */}
         <div
@@ -586,8 +738,14 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
               data-landmark="card-grid"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch"
             >
-              {visibleDeals.map((deal) => (
-                <DealCard key={deal.id} deal={deal} />
+              {visibleDeals.map((deal, idx) => (
+                <div
+                  key={deal.id}
+                  className="picks-reveal"
+                  style={{ transitionDelay: `${Math.min(idx, 7) * 60}ms` }}
+                >
+                  <DealCard deal={deal} isPreview={isPreviewMode} />
+                </div>
               ))}
             </div>
 
@@ -622,16 +780,16 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
 
       {/* Bottom Store Strip */}
       <section
-        aria-label="Browse by Top Verified Stores"
+        aria-label="Shop by marketplace"
         data-landmark="store-strip"
         className="w-full border-t border-[#e9ddc3]/80 bg-[#fdfaf1]"
       >
         <div className="max-w-[1072px] mx-auto px-4 sm:px-6 py-3 md:h-[58px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
           <span className="font-bold text-sm text-[#191917] tracking-tight shrink-0">
-            Browse by Top Verified Stores
+            Shop by marketplace
           </span>
 
-          <div className="flex items-center gap-5 overflow-x-auto max-w-[calc(100vw-2rem)] md:max-w-none py-1">
+          <div className="flex items-center gap-3 md:gap-4 overflow-x-auto md:overflow-visible max-w-[calc(100vw-2rem)] md:max-w-none py-1">
             {FEATURED_STORES.map((store) => {
               const active = marketplaceFilter === store;
               return (
@@ -642,11 +800,15 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
                     setMarketplaceFilter(active ? '' : store);
                     document.getElementById('picks-grid')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className={`shrink-0 px-2 py-1 rounded-lg transition-colors ${
+                  className={`shrink-0 px-1.5 py-1 rounded-lg transition-colors ${
                     active ? 'bg-[#f7f0dc] ring-1 ring-[#d4b872]' : 'hover:bg-[#f5f1e6]'
                   }`}
                 >
-                  <MarketplaceBadge marketplace={store} />
+                  <MarketplaceBadge
+                    marketplace={store}
+                    variant="strip"
+                    isPreview={isPreviewMode}
+                  />
                 </button>
               );
             })}

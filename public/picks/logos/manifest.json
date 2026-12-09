@@ -1,0 +1,60 @@
+{
+  "_readme": "To go live with a mark: replace the file in public/picks/logos/ with the official partner artwork and change status from \"unverified\" (or \"missing\") to \"official\". Production builds render only marks with status === \"official\".",
+  "amazon": {
+    "file": null,
+    "horizontalFile": null,
+    "alt": "Available at Amazon",
+    "status": "missing",
+    "cardStamp": "text"
+  },
+  "flipkart": {
+    "file": "/picks/logos/flipkart.webp",
+    "alt": "Flipkart",
+    "status": "unverified"
+  },
+  "myntra": {
+    "file": "/picks/logos/myntra.webp",
+    "alt": "Myntra",
+    "status": "unverified"
+  },
+  "ajio": {
+    "file": "/picks/logos/ajio.webp",
+    "alt": "AJIO",
+    "status": "unverified"
+  },
+  "firstcry": {
+    "file": "/picks/logos/firstcry.webp",
+    "alt": "FirstCry",
+    "status": "unverified"
+  },
+  "croma": {
+    "file": "/picks/logos/croma.webp",
+    "alt": "Croma",
+    "status": "unverified"
+  },
+  "nykaa": {
+    "file": "/picks/logos/nykaa.webp",
+    "alt": "Nykaa",
+    "status": "unverified"
+  },
+  "snapdeal": {
+    "file": "/picks/logos/snapdeal.webp",
+    "alt": "Snapdeal",
+    "status": "unverified"
+  },
+  "tatacliq": {
+    "file": "/picks/logos/tatacliq.webp",
+    "alt": "Tata CLiQ",
+    "status": "unverified"
+  },
+  "meesho": {
+    "file": "/picks/logos/meesho.webp",
+    "alt": "Meesho",
+    "status": "unverified"
+  },
+  "jiomart": {
+    "file": "/picks/logos/jiomart.webp",
+    "alt": "JioMart",
+    "status": "unverified"
+  }
+}

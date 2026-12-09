@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "node scripts/check-prod-env.mjs && next build --turbopack && node scripts/verify-prod-out.mjs",
+    "assets:prepare": "node scripts/prepare-assets.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -39,6 +40,7 @@
     "eslint-config-next": "15.5.3",
     "jsdom": "^31.0.1",
     "playwright": "^1.65.2",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.7"

@@ -1,13 +1,23 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import rawManifest from '../../../public/picks/logos/manifest.json';
 
-interface MarketplaceBadgeProps {
-  marketplace: string | null;
-  className?: string;
+export type MarkStatus = 'official' | 'unverified' | 'missing';
+
+export interface LogoManifestEntry {
+  file: string | null;
+  horizontalFile?: string | null;
+  alt: string;
+  status: MarkStatus;
+  cardStamp?: 'text' | 'tag';
 }
 
-const KNOWN_LOGO_SLUGS: Record<string, string> = {
+export type LogoManifest = Record<string, LogoManifestEntry | string>;
+
+const MANIFEST = rawManifest as unknown as LogoManifest;
+
+const MARKETPLACE_KEY_MAP: Record<string, string> = {
   amazon: 'amazon',
   'amazon.in': 'amazon',
   flipkart: 'flipkart',
@@ -15,19 +25,58 @@ const KNOWN_LOGO_SLUGS: Record<string, string> = {
   ajio: 'ajio',
   firstcry: 'firstcry',
   croma: 'croma',
+  nykaa: 'nykaa',
+  snapdeal: 'snapdeal',
+  'tata cliq': 'tatacliq',
+  tatacliq: 'tatacliq',
+  meesho: 'meesho',
+  jiomart: 'jiomart',
 };
 
-export function getMarketplaceLogoPath(marketplace: string | null): string | null {
+export function resolveMarketplaceKey(marketplace: string | null): string | null {
   if (!marketplace) return null;
-  const normalized = marketplace.trim().toLowerCase();
-  const slug = KNOWN_LOGO_SLUGS[normalized];
-  return slug ? `/picks/logos/${slug}.png` : null;
+  return MARKETPLACE_KEY_MAP[marketplace.trim().toLowerCase()] ?? null;
 }
 
-export default function MarketplaceBadge({ marketplace, className = '' }: MarketplaceBadgeProps) {
+export function shouldRenderMarkImage(
+  key: string | null,
+  isPreviewMode: boolean,
+): LogoManifestEntry | null {
+  if (!key) return null;
+  const entry = MANIFEST[key];
+  if (!entry || typeof entry === 'string' || !entry.file) return null;
+  if (entry.status === 'official') return entry;
+  if (isPreviewMode && entry.status === 'unverified') return entry;
+  return null;
+}
+
+export function isAmazonTagRendered(isPreviewMode: boolean): boolean {
+  return Boolean(shouldRenderMarkImage('amazon', isPreviewMode));
+}
+
+interface MarketplaceBadgeProps {
+  marketplace: string | null;
+  variant?: 'card' | 'strip';
+  isPreview?: boolean;
+  className?: string;
+}
+
+export default function MarketplaceBadge({
+  marketplace,
+  variant = 'card',
+  isPreview = false,
+  className = '',
+}: MarketplaceBadgeProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const logoPath = getMarketplaceLogoPath(marketplace);
+
+  const key = resolveMarketplaceKey(marketplace);
+  const entry = shouldRenderMarkImage(key, isPreview);
+  const isAmazon = key === 'amazon';
+  const amazonWantsTextOnCard =
+    isAmazon && variant === 'card' && entry?.cardStamp !== 'tag';
+
+  const logoPath = entry && !amazonWantsTextOnCard ? entry.file : null;
 
   useEffect(() => {
     const img = imgRef.current;
@@ -48,6 +97,44 @@ export default function MarketplaceBadge({ marketplace, className = '' }: Market
     );
   }
 
+  // Amazon tag: strictly unaltered, zero border/outline/shadow/filter/opacity, hover translateY only, min-width >= 125px
+  if (isAmazon) {
+    return (
+      <span
+        data-testid="amazon-tag-wrap"
+        className={`inline-flex items-center ${className}`}
+        style={{
+          paddingLeft: 'var(--amazon-clear-x, 12px)',
+          paddingRight: 'var(--amazon-clear-x, 12px)',
+          paddingTop: 'var(--amazon-clear-y, 6px)',
+          paddingBottom: 'var(--amazon-clear-y, 6px)',
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={imgRef}
+          src={logoPath}
+          alt={entry?.alt ?? 'Available at Amazon'}
+          width={125}
+          height={42}
+          loading="lazy"
+          decoding="async"
+          onError={() => setLogoFailed(true)}
+          className="min-w-[125px] w-[125px] h-auto transition-transform duration-200 hover:-translate-y-0.5"
+          style={{
+            border: 'none',
+            outline: 'none',
+            filter: 'none',
+            boxShadow: 'none',
+            opacity: 1,
+          }}
+        />
+      </span>
+    );
+  }
+
+  const heightClass = variant === 'strip' ? 'h-[28px]' : 'h-[24px]';
+
   return (
     <span className={`inline-flex items-center ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -56,12 +143,12 @@ export default function MarketplaceBadge({ marketplace, className = '' }: Market
         src={logoPath}
         alt=""
         aria-hidden="true"
-        width={64}
-        height={20}
+        width={96}
+        height={variant === 'strip' ? 28 : 24}
         loading="lazy"
         decoding="async"
         onError={() => setLogoFailed(true)}
-        className="h-5 w-auto max-w-[72px] object-contain"
+        className={`${heightClass} w-auto max-w-[110px] object-contain`}
       />
       <span className="sr-only">{marketplace}</span>
     </span>

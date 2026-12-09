@@ -7,6 +7,26 @@ if (!fs.existsSync(outDir)) {
   process.exit(1);
 }
 
+// Prune unverified/missing mark files from production out/picks/logos/ so only official marks ship
+const logosDir = path.join(outDir, 'picks', 'logos');
+const manifestPath = path.join(logosDir, 'manifest.json');
+if (fs.existsSync(manifestPath)) {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const allowedFiles = new Set(['manifest.json']);
+  for (const [key, val] of Object.entries(manifest)) {
+    if (key.startsWith('_') || !val || typeof val !== 'object') continue;
+    if (val.status === 'official') {
+      if (val.file) allowedFiles.add(path.basename(val.file));
+      if (val.horizontalFile) allowedFiles.add(path.basename(val.horizontalFile));
+    }
+  }
+  for (const fname of fs.readdirSync(logosDir)) {
+    if (!allowedFiles.has(fname)) {
+      fs.unlinkSync(path.join(logosDir, fname));
+    }
+  }
+}
+
 const forbiddenMockupStrings = [
   ['1', '424'].join(','),
   '100+ stores',
@@ -59,4 +79,4 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log('Production out/ verified: zero forbidden mockup or fixture strings found.');
+console.log('Production out/ verified: zero forbidden strings and zero unverified/missing mark files.');

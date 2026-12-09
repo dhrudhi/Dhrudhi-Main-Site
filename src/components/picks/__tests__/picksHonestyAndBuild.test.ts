@@ -106,4 +106,66 @@ describe('Picks honesty & production build guards', () => {
 
     expect(unresolved).toEqual([]);
   });
+
+  it('contains no "partner", "official", or "verified stores" wording in rendered /picks HTML', () => {
+    const picksHtmlPath = path.join(OUT_DIR, 'picks', 'index.html');
+    if (!fs.existsSync(picksHtmlPath)) {
+      return;
+    }
+
+    const html = fs.readFileSync(picksHtmlPath, 'utf8').toLowerCase();
+    const disallowed = ['partner', 'official', 'verified stores'];
+    const violations = disallowed.filter((word) => html.includes(word));
+    expect(violations).toEqual([]);
+  });
+
+  it('enforces hero and logo asset size budgets in public/picks/', () => {
+    const picksDir = path.join(ROOT, 'public', 'picks');
+    for (const w of [800, 1200, 1800]) {
+      const f = path.join(picksDir, `hero-${w}.webp`);
+      expect(fs.existsSync(f)).toBe(true);
+      expect(fs.statSync(f).size).toBeLessThan(250 * 1024);
+    }
+
+    const logosDir = path.join(picksDir, 'logos');
+    for (const fname of fs.readdirSync(logosDir)) {
+      if (fname.endsWith('.webp')) {
+        expect(fs.statSync(path.join(logosDir, fname)).size).toBeLessThan(25 * 1024);
+      }
+    }
+  });
+
+  it('production out/ has no unverified/missing mark files, no Amazon wordmark, and no unverified <img> tags', () => {
+    if (!fs.existsSync(OUT_DIR) || process.env.NEXT_PUBLIC_PICKS_PREVIEW === '1') {
+      return;
+    }
+
+    const manifestPath = path.join(ROOT, 'public', 'picks', 'logos', 'manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const outLogosDir = path.join(OUT_DIR, 'picks', 'logos');
+
+    if (fs.existsSync(outLogosDir)) {
+      const present = fs.readdirSync(outLogosDir);
+      expect(present.some((f) => f.toLowerCase().includes('amazon-wordmark'))).toBe(false);
+      expect(present).not.toContain('amazon.png');
+      expect(present).not.toContain('amazon.webp');
+
+      for (const [key, entry] of Object.entries(manifest)) {
+        if (key.startsWith('_') || !entry || typeof entry !== 'object') continue;
+        const val = entry as { file?: string | null; status?: string };
+        if (val.status !== 'official' && val.file) {
+          expect(present).not.toContain(path.basename(val.file));
+        }
+      }
+    }
+
+    const picksHtml = fs.readFileSync(path.join(OUT_DIR, 'picks', 'index.html'), 'utf8');
+    for (const [key, entry] of Object.entries(manifest)) {
+      if (key.startsWith('_') || !entry || typeof entry !== 'object') continue;
+      const val = entry as { file?: string | null; status?: string };
+      if (val.status !== 'official' && val.file) {
+        expect(picksHtml).not.toContain(val.file);
+      }
+    }
+  });
 });

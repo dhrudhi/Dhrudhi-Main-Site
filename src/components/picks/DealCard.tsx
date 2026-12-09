@@ -24,6 +24,7 @@ export type DealCardDeal = PublicDeal & {
 
 interface DealCardProps {
   deal: DealCardDeal;
+  isPreview?: boolean;
 }
 
 function formatExpiryRemaining(expiresAt: string | null): string | null {
@@ -54,7 +55,7 @@ function buildSparklinePoints(observations: PriceObservation[]): string {
     .join(' ');
 }
 
-export default function DealCard({ deal }: DealCardProps) {
+export default function DealCard({ deal, isPreview = false }: DealCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
 
   const displayPrice = getDisplayPrice(deal);
@@ -159,7 +160,12 @@ export default function DealCard({ deal }: DealCardProps) {
                 </span>
               )}
             </div>
-            <MarketplaceBadge marketplace={deal.marketplace} className="shrink-0" />
+            <MarketplaceBadge
+              marketplace={deal.marketplace}
+              variant="card"
+              isPreview={isPreview}
+              className="shrink-0"
+            />
           </div>
         )}
 

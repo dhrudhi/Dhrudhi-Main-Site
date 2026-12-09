@@ -4,6 +4,7 @@ import React, { createContext, useContext, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Leaf, Zap, Star } from 'lucide-react';
 import { formatCheckedTimestamp } from '@/lib/deals/dealFormatters';
+import { isAmazonTagRendered } from './MarketplaceBadge';
 
 export interface PicksLiveSummary {
   liveCount: number;
@@ -40,6 +41,8 @@ export default function PicksShell({ children }: PicksShellProps) {
   });
 
   const channelUrl = getConfiguredChannelUrl();
+  const isPreviewMode = process.env.NEXT_PUBLIC_PICKS_PREVIEW === '1';
+  const showAmazonTrademark = isAmazonTagRendered(isPreviewMode);
   const lastUpdatedText = useMemo(
     () => (summary.lastUpdatedAt ? formatCheckedTimestamp(summary.lastUpdatedAt) : null),
     [summary.lastUpdatedAt],
@@ -125,13 +128,18 @@ export default function PicksShell({ children }: PicksShellProps) {
 
         <footer className="border-t border-[#e9ddc3] bg-[#fdfaf1] text-[#5a5b56]">
           <div className="max-w-[1072px] mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <p className="picks-serif font-bold text-[#191917]">Dhrudhi Picks</p>
-              <p className="text-xs text-[#5a5b56] max-w-xl">
-                Affiliate Disclosure: Dhrudhi Picks may earn a commission from qualifying purchases made through verified affiliate links at no extra cost to you.
+              <p className="text-xs text-[#5a5b56] max-w-2xl">
+                Brand names and logos are trademarks of their respective owners. Dhrudhi Picks is an independent site and earns commissions through affiliate programmes.
               </p>
+              {showAmazonTrademark && (
+                <p className="text-[11px] text-[#5a5b56]">
+                  Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.
+                </p>
+              )}
             </div>
-            <div className="flex items-center gap-5 text-xs font-medium">
+            <div className="flex items-center gap-5 text-xs font-medium shrink-0">
               <Link href="/" className="hover:text-[#1b6d56] transition-colors">
                 Home
               </Link>
