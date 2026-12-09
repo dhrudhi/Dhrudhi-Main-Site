@@ -78,7 +78,7 @@ async function main() {
     await page1440.waitForTimeout(450);
 
     const metrics1440 = await page1440.evaluate(() => {
-      const heroImg = document.querySelector('img[srcset*="hero-800.webp"]');
+      const heroImg = document.querySelector('img[srcset*="hero-crop-640.webp"]');
       return {
         cls: Number((window.__cls || 0).toFixed(4)),
         lcpTag: window.__lcpTag,
