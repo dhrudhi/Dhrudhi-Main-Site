@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Tag, Clock, CreditCard, ArrowRight, Package } from 'lucide-react';
+import { Tag, Clock, CreditCard, ArrowRight, Package, TrendingDown } from 'lucide-react';
 import type { PublicDeal } from '@/lib/deals/dealTypes';
 import {
   formatCheckedTimestamp,
@@ -10,9 +10,48 @@ import {
   getDealDetailHref,
   getDisplayPrice,
 } from '@/lib/deals/dealFormatters';
+import MarketplaceBadge from './MarketplaceBadge';
+
+export interface PriceObservation {
+  price: number;
+  checkedAt?: string;
+}
+
+export type DealCardDeal = PublicDeal & {
+  featured?: boolean;
+  priceHistory?: PriceObservation[];
+};
 
 interface DealCardProps {
-  deal: PublicDeal;
+  deal: DealCardDeal;
+}
+
+function formatExpiryRemaining(expiresAt: string | null): string | null {
+  if (!expiresAt) return null;
+  const targetMs = Date.parse(expiresAt);
+  if (!Number.isFinite(targetMs)) return null;
+  const diffMs = targetMs - Date.now();
+  if (diffMs <= 0) return null;
+  const totalMinutes = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+  if (days > 0) return `${days}d ${hours}h`;
+  return `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
+}
+
+function buildSparklinePoints(observations: PriceObservation[]): string {
+  const prices = observations.map((o) => o.price);
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  const range = max - min || 1;
+  return prices
+    .map((price, idx) => {
+      const x = (idx / (prices.length - 1)) * 88 + 4;
+      const y = 20 - ((price - min) / range) * 14;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
 }
 
 export default function DealCard({ deal }: DealCardProps) {
@@ -33,110 +72,181 @@ export default function DealCard({ deal }: DealCardProps) {
   const checkedText = formatCheckedTimestamp(deal.sourceUpdatedAt ?? deal.publishedAt);
   const showImage = deal.hasPermittedImage && deal.imageUrl !== null && !imageFailed;
 
+  const validObservations = Array.isArray(deal.priceHistory)
+    ? deal.priceHistory.filter((obs) => typeof obs.price === 'number' && Number.isFinite(obs.price))
+    : [];
+  const showPriceHistory = validObservations.length >= 2;
+  const lowestObservedPrice = showPriceHistory
+    ? Math.min(...validObservations.map((o) => o.price))
+    : null;
+  const highestObservedPrice = showPriceHistory
+    ? Math.max(...validObservations.map((o) => o.price))
+    : null;
+
+  const expiryRemaining = formatExpiryRemaining(deal.expiresAt);
+  const canClaimDirectly = Boolean(deal.hasVerifiedAffiliateUrl && deal.affiliateUrl);
+
   return (
-    <article className="group bg-white rounded-2xl border border-[#E5EBE6] shadow-xs hover:shadow-md hover:border-[#C9D7CD] transition-all duration-200 flex flex-col overflow-hidden">
+    <article className="picks-card group h-full flex flex-col overflow-hidden">
       {/* Product image or neutral placeholder */}
-      <div className="relative aspect-[4/3] w-full bg-[#F4F6F4] border-b border-[#EEF2EE] overflow-hidden flex items-center justify-center">
+      <div className="relative h-[136px] w-full bg-[#f8f4eb] border-b border-[#e8e2d3] overflow-hidden flex items-center justify-center">
         {showImage && deal.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={deal.imageUrl}
             alt={deal.imageAlt ?? deal.title}
+            width={400}
+            height={300}
             loading="lazy"
             decoding="async"
             onError={() => setImageFailed(true)}
-            className="w-full h-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.02]"
+            className="w-full h-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex flex-col items-center justify-center gap-2 text-[#6B7A71] p-6 text-center">
+          <div className="flex flex-col items-center justify-center gap-2 text-[#5a5b56] p-6 text-center">
             <Package className="w-8 h-8 stroke-[1.5]" aria-hidden="true" />
             <span className="text-xs font-medium">No preview image</span>
           </div>
         )}
 
         {showDiscount && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#2F5D46] text-white text-xs font-semibold tracking-tight">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#92661d] text-white text-[11px] font-bold tracking-wide uppercase shadow-xs">
             {Math.round(deal.discountPercent as number)}% OFF
-          </span>
-        )}
-
-        {deal.marketplace && (
-          <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 border border-[#DDE5DF] text-[#2F4137] text-xs font-medium">
-            {deal.marketplace}
           </span>
         )}
       </div>
 
       {/* Card body */}
-      <div className="p-5 flex-1 flex flex-col gap-3">
-        <div className="space-y-1">
+      <div className="p-3.5 flex-1 flex flex-col gap-2">
+        <div className="space-y-0.5">
           {deal.brand && (
-            <p className="text-xs font-medium uppercase tracking-wider text-[#5B6B62]">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#5a5b56]">
               {deal.brand}
             </p>
           )}
-          <h2 className="text-base font-semibold text-[#1B2620] leading-snug line-clamp-2">
+          <h3 className="text-[14px] font-semibold text-[#191917] leading-snug line-clamp-2 min-h-[2.4rem]">
             <Link
               href={getDealDetailHref(deal.id)}
-              className="hover:text-[#2F5D46] transition-colors focus:outline-none focus:underline"
+              aria-label={`View Deal: ${deal.title}`}
+              className="hover:text-[#1b6d56] transition-colors focus:outline-none focus:underline"
             >
               {deal.title}
             </Link>
-          </h2>
+          </h3>
         </div>
 
-        {/* Price hierarchy */}
-        {(formattedPrice || formattedMrp) && (
-          <div className="flex items-baseline gap-2.5 flex-wrap pt-1">
-            {formattedPrice && (
-              <span className="text-xl font-bold text-[#1B2620] tracking-tight">
-                {formattedPrice}
-              </span>
-            )}
-            {formattedMrp && (
-              <span className="text-sm text-[#7A8780] line-through">
-                {formattedMrp}
-              </span>
-            )}
+        {/* Price hierarchy + marketplace logo at right */}
+        {(formattedPrice || formattedMrp || deal.marketplace) && (
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <div className="flex items-baseline gap-2 flex-wrap">
+              {formattedPrice && (
+                <span className="text-xl font-bold text-[#191917] tracking-tight">
+                  {formattedPrice}
+                </span>
+              )}
+              {formattedMrp && (
+                <span className="text-xs text-[#5a5b56] line-through">
+                  {formattedMrp}
+                </span>
+              )}
+            </div>
+            <MarketplaceBadge marketplace={deal.marketplace} className="shrink-0" />
           </div>
         )}
 
         {/* Coupon & bank offers (only when available) */}
         {(deal.couponCode || deal.bankOfferText) && (
-          <div className="space-y-1.5 pt-1 text-xs">
+          <div className="space-y-1.5 text-xs">
             {deal.couponCode && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E9F0EB] text-[#244A37] font-medium">
-                <Tag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f5f1e6] border border-[#e9ddc3] text-[#191917] font-medium">
+                <Tag className="w-3.5 h-3.5 shrink-0 text-[#856826]" aria-hidden="true" />
                 <span>Coupon: {deal.couponCode}</span>
               </div>
             )}
             {deal.bankOfferText && (
-              <p className="flex items-start gap-1.5 text-[#4B5951] leading-relaxed">
-                <CreditCard className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#3D6B52]" aria-hidden="true" />
+              <p className="flex items-start gap-1.5 text-[#5a5b56] leading-relaxed">
+                <CreditCard className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#1b6d56]" aria-hidden="true" />
                 <span className="line-clamp-2">{deal.bankOfferText}</span>
               </p>
             )}
           </div>
         )}
 
-        {/* Footer row */}
-        <div className="mt-auto pt-3 border-t border-[#F0F3F0] flex items-center justify-between gap-3">
-          {checkedText ? (
-            <span className="inline-flex items-center gap-1 text-xs text-[#64736A]">
-              <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Checked {checkedText}</span>
-            </span>
+        {/* Gated Price History Mini-Chart (only when 2+ real observations exist) */}
+        {showPriceHistory && lowestObservedPrice !== null && (
+          <div className="rounded-xl bg-[#fcfbf6] border border-[#e9ddc3] px-2.5 py-2 flex items-center justify-between gap-2 text-[11px] text-[#5a5b56]">
+            <div className="space-y-0.5">
+              <div className="inline-flex items-center gap-1 font-semibold text-[#191917]">
+                <TrendingDown className="w-3 h-3 text-[#1b6d56]" aria-hidden="true" />
+                <span>Price History</span>
+              </div>
+              <p>
+                Lowest observed: {formatInrPrice(lowestObservedPrice)}
+                {highestObservedPrice && highestObservedPrice > lowestObservedPrice
+                  ? ` (from ${formatInrPrice(highestObservedPrice)})`
+                  : ''}
+              </p>
+            </div>
+            <svg
+              width="96"
+              height="24"
+              viewBox="0 0 96 24"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <polyline
+                fill="none"
+                stroke="#856826"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={buildSparklinePoints(validObservations)}
+              />
+            </svg>
+          </div>
+        )}
+
+        {/* Footer CTA + Disclosure + Optional Real Expiry */}
+        <div className="mt-auto pt-2.5 space-y-2">
+          {canClaimDirectly && deal.affiliateUrl ? (
+            <a
+              href={deal.affiliateUrl}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              className="picks-btn-ripple w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-xs font-semibold tracking-wide shadow-xs"
+            >
+              <span>Claim Deal</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
           ) : (
-            <span />
+            <Link
+              href={getDealDetailHref(deal.id)}
+              className="picks-btn-ripple w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-xs font-semibold tracking-wide shadow-xs"
+            >
+              <span>View Deal</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
           )}
 
-          <Link
-            href={getDealDetailHref(deal.id)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2F5D46] hover:bg-[#244937] text-white text-xs font-semibold transition-colors shrink-0"
-          >
-            <span>View Deal</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-col items-center gap-1 text-[11px] text-[#5a5b56] text-center">
+            {canClaimDirectly ? (
+              <span>
+                Affiliate link - Checked {checkedText ?? 'recently'}, may change
+              </span>
+            ) : checkedText ? (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>Checked {checkedText}</span>
+              </span>
+            ) : null}
+
+            {expiryRemaining && (
+              <span className="inline-flex items-center gap-1 font-medium text-[#856826]">
+                <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>Deal ends in {expiryRemaining}</span>
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </article>

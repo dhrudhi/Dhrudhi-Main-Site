@@ -169,7 +169,7 @@ describe('PicksCatalog', () => {
 
     render(<PicksCatalog adapter={unconfiguredAdapter} />);
     await waitFor(() => {
-      expect(screen.getByText('Live deals feed is not configured')).toBeInTheDocument();
+      expect(screen.getByText('Deals are being updated, check back soon')).toBeInTheDocument();
     });
     cleanup();
 

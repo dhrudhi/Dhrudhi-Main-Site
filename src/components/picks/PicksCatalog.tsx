@@ -1,20 +1,40 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Info, Loader2, RefreshCw, SearchX, ShoppingBag } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  ArrowRight,
+  Bell,
+  Clock,
+  Info,
+  Loader2,
+  RefreshCw,
+  SearchX,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Ticket,
+} from 'lucide-react';
 import { DEFAULT_DEALS_PAGE_SIZE, type DealFirestoreAdapter } from '@/lib/deals/dealRepository';
 import { loadDealsBatch, mergeDealsWithoutDuplicates } from '@/lib/deals/dealPagination';
-import type { PublicDeal } from '@/lib/deals/dealTypes';
-import DealCard from './DealCard';
+import DealCard, { type DealCardDeal } from './DealCard';
+import MarketplaceBadge from './MarketplaceBadge';
+import { getConfiguredChannelUrl, usePicksSummary } from './PicksShell';
 
 type CatalogStatus = 'loading' | 'ready' | 'unconfigured' | 'error';
 
 interface PicksCatalogProps {
   adapter?: DealFirestoreAdapter;
+  previewDeals?: DealCardDeal[];
 }
 
-export default function PicksCatalog({ adapter }: PicksCatalogProps = {}) {
-  const [deals, setDeals] = useState<PublicDeal[]>([]);
+const FEATURED_STORES = ['Amazon', 'Flipkart', 'Myntra', 'AJIO', 'FirstCry', 'Croma'] as const;
+
+export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProps = {}) {
+  const summaryCtx = usePicksSummary();
+  const setSummary = summaryCtx?.setSummary;
+
+  const [deals, setDeals] = useState<DealCardDeal[]>([]);
   const [status, setStatus] = useState<CatalogStatus>('loading');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [nextCursor, setNextCursor] = useState<unknown | null>(null);
@@ -24,11 +44,23 @@ export default function PicksCatalog({ adapter }: PicksCatalogProps = {}) {
 
   const [marketplaceFilter, setMarketplaceFilter] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('');
+  const [featuredOnly, setFeaturedOnly] = useState(false);
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const heroImgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    const img = heroImgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) {
+      setHeroImgFailed(true);
+    }
+  }, []);
 
   const [knownMarketplaces, setKnownMarketplaces] = useState<string[]>([]);
   const [knownCategories, setKnownCategories] = useState<string[]>([]);
 
-  const recordFacetOptions = useCallback((loaded: PublicDeal[]) => {
+  const channelUrl = getConfiguredChannelUrl();
+
+  const recordFacetOptions = useCallback((loaded: DealCardDeal[]) => {
     setKnownMarketplaces((prev) => {
       const set = new Set(prev);
       for (const d of loaded) {
@@ -46,6 +78,20 @@ export default function PicksCatalog({ adapter }: PicksCatalogProps = {}) {
   }, []);
 
   const fetchInitial = useCallback(async () => {
+    if (previewDeals && previewDeals.length > 0 && !adapter) {
+      const filtered = previewDeals.filter((d) => {
+        if (marketplaceFilter && d.marketplace !== marketplaceFilter) return false;
+        if (categoryFilter && d.category !== categoryFilter) return false;
+        return true;
+      });
+      setDeals(filtered);
+      setNextCursor(null);
+      setHasMore(false);
+      recordFacetOptions(previewDeals);
+      setStatus('ready');
+      return;
+    }
+
     setStatus('loading');
     setErrorMessage(null);
     setLoadMoreError(null);
@@ -73,11 +119,28 @@ export default function PicksCatalog({ adapter }: PicksCatalogProps = {}) {
     setHasMore(res.hasMore);
     recordFacetOptions(res.deals);
     setStatus('ready');
-  }, [marketplaceFilter, categoryFilter, recordFacetOptions, adapter]);
+  }, [marketplaceFilter, categoryFilter, recordFacetOptions, adapter, previewDeals]);
 
   useEffect(() => {
     void fetchInitial();
   }, [fetchInitial]);
+
+  // Report real live deal count & latest checked timestamp to PicksShell announcement bar
+  useEffect(() => {
+    if (!setSummary) return;
+    let latest: string | null = null;
+    let latestMs = -1;
+    for (const d of deals) {
+      const ts = d.sourceUpdatedAt ?? d.publishedAt ?? d.updatedAt;
+      if (!ts) continue;
+      const ms = Date.parse(ts);
+      if (Number.isFinite(ms) && ms > latestMs) {
+        latestMs = ms;
+        latest = ts;
+      }
+    }
+    setSummary({ liveCount: deals.length, lastUpdatedAt: latest });
+  }, [deals, setSummary]);
 
   const handleLoadMore = async () => {
     if (!hasMore || loadingMore || nextCursor === null) {
@@ -109,11 +172,12 @@ export default function PicksCatalog({ adapter }: PicksCatalogProps = {}) {
     recordFacetOptions(res.deals);
   };
 
-  const hasActiveFilters = Boolean(marketplaceFilter || categoryFilter);
+  const hasActiveFilters = Boolean(marketplaceFilter || categoryFilter || featuredOnly);
 
   const clearFilters = () => {
     setMarketplaceFilter('');
     setCategoryFilter('');
+    setFeaturedOnly(false);
   };
 
   const marketplaceOptions = useMemo(() => {
@@ -128,237 +192,472 @@ export default function PicksCatalog({ adapter }: PicksCatalogProps = {}) {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [knownCategories, categoryFilter]);
 
+  const hasFeaturedDeals = useMemo(
+    () => deals.some((d) => Boolean(d.featured)),
+    [deals],
+  );
+
+  const visibleDeals = useMemo(
+    () => (featuredOnly ? deals.filter((d) => Boolean(d.featured)) : deals),
+    [deals, featuredOnly],
+  );
+
+  const trustItems = useMemo(() => {
+    const base = [
+      { icon: Clock, label: 'Price time-stamped' },
+      { icon: Ticket, label: 'Coupons & bank offers listed' },
+      { icon: ShieldCheck, label: 'Trusted marketplaces' },
+    ];
+    if (channelUrl) {
+      base.push({ icon: Bell, label: 'Updates on Telegram & WhatsApp' });
+    }
+    return base;
+  }, [channelUrl]);
+
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-      {/* Page Intro */}
-      <section className="space-y-4">
-        <div className="space-y-2 max-w-2xl">
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#E9F0EB] text-[#244A37] text-xs font-semibold tracking-wide uppercase">
-            Curated Indian Deals
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#1B2620] tracking-tight">
-            Dhrudhi Picks
-          </h1>
-          <p className="text-base text-[#4B5951] leading-relaxed">
-            Verified price drops, coupon offers, and bank discounts from trusted Indian marketplaces, updated as deals are reviewed and published.
-          </p>
+    <div className="w-full">
+      {/* Hero Section */}
+      <section
+        aria-label="Featured introduction"
+        className="w-full border-b border-[#e9ddc3]/50"
+        style={{
+          background: 'linear-gradient(180deg, #fcfbf6 0%, #f5f1e6 100%)',
+        }}
+      >
+        <div className="max-w-[1072px] mx-auto px-4 sm:px-6 pt-1 pb-5 grid grid-cols-1 md:grid-cols-12 items-start gap-6">
+          <div className="md:col-span-6 space-y-2.5 min-w-0">
+            <h1
+              data-landmark="hero-headline"
+              className="picks-serif font-bold text-[32px] sm:text-[38px] md:text-[40px] leading-[1.08] tracking-tight text-[#191917]"
+            >
+              Deals worth{' '}
+              <em className="relative inline-block italic text-[#856826]">
+                your money.
+                <svg
+                  viewBox="0 0 220 14"
+                  fill="none"
+                  aria-hidden="true"
+                  className="absolute -bottom-1.5 left-0 w-full h-3 pointer-events-none"
+                >
+                  <path
+                    d="M3 10.5C58 4.2 146 2.8 217 8.5"
+                    stroke="#d4b872"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </em>
+              <br />
+              Handpicked daily.
+            </h1>
+
+            <p className="text-[15px] text-[#5a5b56] leading-relaxed max-w-md">
+              Handpicked deals from trusted Indian marketplaces. Every price shows when we last checked it.
+            </p>
+
+            <div className="pt-3.5">
+              <a
+                href="#picks-grid"
+                data-landmark="hero-cta"
+                className="picks-btn-ripple inline-flex items-center gap-2 px-5 h-[38px] rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-[13px] font-semibold shadow-sm"
+              >
+                <span>Explore Today&apos;s Drops</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="md:col-span-6 flex justify-center md:justify-end min-w-0">
+            <div className="picks-hero-float relative w-full max-w-[440px]">
+              {!heroImgFailed ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  ref={heroImgRef}
+                  src="/picks/hero.webp"
+                  alt="Curated deals from trusted Indian marketplaces"
+                  width={440}
+                  height={230}
+                  decoding="async"
+                  onError={() => setHeroImgFailed(true)}
+                  className="w-full h-[230px] rounded-2xl object-contain"
+                />
+              ) : (
+                <div
+                  className="w-full h-[230px] rounded-2xl border border-[#e9ddc3] flex flex-col items-center justify-center p-6 text-center gap-2"
+                  style={{
+                    background: 'radial-gradient(circle at 50% 45%, #fffdf8 0%, #efe6d0 100%)',
+                  }}
+                >
+                  <Sparkles className="w-8 h-8 text-[#856826]" aria-hidden="true" />
+                  <p className="picks-serif font-bold text-lg text-[#191917]">
+                    Curated Daily Picks
+                  </p>
+                  <p className="text-xs text-[#5a5b56] max-w-[260px]">
+                    Verified price drops, coupons, and bank offers across Indian marketplaces
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Trust Strip */}
+      <section aria-label="Why Dhrudhi Picks" className="max-w-[1072px] mx-auto px-4 sm:px-6 mt-2.5 relative z-10">
+        <div
+          data-landmark="trust-strip"
+          className="rounded-2xl border border-[#e9ddc3] shadow-xs px-4 py-3.5 md:h-[56px] flex items-center"
+          style={{
+            background: 'linear-gradient(180deg, #fcfaf3 0%, #f5efe0 100%)',
+          }}
+        >
+          <ul
+            className={`w-full grid grid-cols-2 ${
+              trustItems.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'
+            } gap-3 md:gap-0 md:divide-x md:divide-[#e2d4b5]`}
+          >
+            {trustItems.map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="flex items-center justify-start md:justify-center gap-2 px-2 md:px-4 text-xs font-medium text-[#191917]"
+              >
+                <Icon className="w-4 h-4 shrink-0 text-[#856826]" aria-hidden="true" />
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Main Catalog Section */}
+      <section
+        id="picks-grid"
+        aria-label="Today's Top Collector Picks"
+        className="w-full max-w-[1072px] mx-auto px-4 sm:px-6 pt-11 pb-4 space-y-4 overflow-x-hidden"
+      >
+        {/* Section Title + Category Chips */}
+        <div
+          data-landmark="section-header"
+          className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:min-h-[40px] w-full min-w-0"
+        >
+          <h2 className="picks-serif font-bold text-2xl text-[#191917] tracking-tight shrink-0">
+            Today&apos;s Top Collector Picks
+          </h2>
+
+          {/* Horizontally scrollable category chips */}
+          <div className="flex items-center gap-2 overflow-x-auto w-full max-w-[calc(100vw-2rem)] md:w-auto md:max-w-none pb-1">
+            <button
+              type="button"
+              onClick={() => {
+                setCategoryFilter('');
+                setFeaturedOnly(false);
+              }}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                !categoryFilter && !featuredOnly
+                  ? 'bg-[#f7f0dc] border-[#d4b872] text-[#191917]'
+                  : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#d4b872] hover:text-[#191917]'
+              }`}
+            >
+              All Picks
+            </button>
+
+            {categoryOptions.map((cat) => {
+              const active = categoryFilter === cat && !featuredOnly;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setFeaturedOnly(false);
+                    setCategoryFilter(active ? '' : cat);
+                  }}
+                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                    active
+                      ? 'bg-[#f7f0dc] border-[#d4b872] text-[#191917]'
+                      : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#d4b872] hover:text-[#191917]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+
+            {hasFeaturedDeals && (
+              <button
+                type="button"
+                onClick={() => setFeaturedOnly((prev) => !prev)}
+                className={`shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                  featuredOnly
+                    ? 'bg-[#f7f0dc] border-[#d4b872] text-[#191917]'
+                    : 'bg-white border-[#e8e2d3] text-[#5a5b56] hover:border-[#d4b872] hover:text-[#191917]'
+                }`}
+              >
+                <Sparkles className="w-3 h-3 text-[#856826]" aria-hidden="true" />
+                <span>Editorial Favorites</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Affiliate Disclosure Banner */}
+        {/* Screen-reader & keyboard-accessible facet selects (kept synced with chips/store strip) */}
+        <div className="sr-only">
+          <label>
+            Marketplace
+            <select
+              aria-label="Filter by marketplace"
+              value={marketplaceFilter}
+              onChange={(e) => setMarketplaceFilter(e.target.value)}
+            >
+              <option value="">All Marketplaces</option>
+              {marketplaceOptions.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Category
+            <select
+              aria-label="Filter by category"
+              value={categoryFilter}
+              onChange={(e) => {
+                setFeaturedOnly(false);
+                setCategoryFilter(e.target.value);
+              }}
+            >
+              <option value="">All Categories</option>
+              {categoryOptions.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {/* Active filter bar */}
+        {hasActiveFilters && (
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#f7f2e5] border border-[#e9ddc3] text-xs">
+            <span className="text-[#191917] font-medium">
+              Filtering:{' '}
+              {[
+                marketplaceFilter && `Store: ${marketplaceFilter}`,
+                categoryFilter && `Category: ${categoryFilter}`,
+                featuredOnly && 'Editorial Favorites',
+              ]
+                .filter(Boolean)
+                .join(' • ')}
+            </span>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="px-3 py-1 rounded-full bg-white border border-[#d4b872] text-[#191917] font-semibold hover:bg-[#fcfbf6] transition-colors"
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
+
+        {/* Initial Loading State */}
+        {status === 'loading' && (
+          <section aria-busy="true" aria-label="Loading deals">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white rounded-2xl border border-[#e8e2d3] overflow-hidden animate-pulse"
+                >
+                  <div className="aspect-[4/3] bg-[#f8f4eb]" />
+                  <div className="p-4 space-y-3">
+                    <div className="h-3 w-16 bg-[#efe9da] rounded" />
+                    <div className="h-4 w-4/5 bg-[#efe9da] rounded" />
+                    <div className="h-6 w-24 bg-[#e9ddc3] rounded" />
+                    <div className="h-9 w-full bg-[#dce5de] rounded-full" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Unconfigured State (friendly message; never exposes internal config state) */}
+        {status === 'unconfigured' && (
+          <section className="bg-white rounded-2xl border border-[#e9ddc3] p-8 sm:p-12 text-center space-y-3 shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#f5f1e6] border border-[#e9ddc3] text-[#856826] flex items-center justify-center mx-auto">
+              <Sparkles className="w-6 h-6" aria-hidden="true" />
+            </div>
+            <h3 className="picks-serif text-xl font-bold text-[#191917]">
+              Deals are being updated, check back soon
+            </h3>
+            <p className="text-sm text-[#5a5b56] max-w-md mx-auto">
+              Our curated Indian marketplace deals are refreshed throughout the day. Please check back shortly for the latest verified price drops.
+            </p>
+          </section>
+        )}
+
+        {/* Firestore Fetch Error State */}
+        {status === 'error' && (
+          <section className="bg-white rounded-2xl border border-[#e9ddc3] p-8 sm:p-12 text-center space-y-4 shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#fef3e8] border border-[#f2d0a9] text-[#92661d] flex items-center justify-center mx-auto">
+              <AlertCircle className="w-6 h-6" aria-hidden="true" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="picks-serif text-xl font-bold text-[#191917]">
+                Unable to load deals right now
+              </h3>
+              <p className="text-sm text-[#5a5b56] max-w-md mx-auto">
+                {errorMessage ?? 'An unexpected error occurred while fetching published deals.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void fetchInitial()}
+              className="picks-btn-ripple inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-sm font-semibold"
+            >
+              <RefreshCw className="w-4 h-4" aria-hidden="true" />
+              <span>Try again</span>
+            </button>
+          </section>
+        )}
+
+        {/* Empty Published Collection (no active filters) */}
+        {status === 'ready' && visibleDeals.length === 0 && !hasActiveFilters && (
+          <section className="bg-white rounded-2xl border border-[#e9ddc3] p-8 sm:p-12 text-center space-y-3 shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#f5f1e6] border border-[#e9ddc3] text-[#1b6d56] flex items-center justify-center mx-auto">
+              <ShoppingBag className="w-6 h-6" aria-hidden="true" />
+            </div>
+            <h3 className="picks-serif text-xl font-bold text-[#191917]">
+              No published deals right now
+            </h3>
+            <p className="text-sm text-[#5a5b56] max-w-md mx-auto">
+              New curated deals are reviewed and published regularly. Check back soon for fresh price drops and verified offers.
+            </p>
+          </section>
+        )}
+
+        {/* Empty Filtered Results */}
+        {status === 'ready' && visibleDeals.length === 0 && hasActiveFilters && (
+          <section className="bg-white rounded-2xl border border-[#e9ddc3] p-8 sm:p-12 text-center space-y-4 shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-[#f5f1e6] border border-[#e9ddc3] text-[#856826] flex items-center justify-center mx-auto">
+              <SearchX className="w-6 h-6" aria-hidden="true" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="picks-serif text-xl font-bold text-[#191917]">
+                No matching deals found
+              </h3>
+              <p className="text-sm text-[#5a5b56] max-w-md mx-auto">
+                No active deals matched your selected filters. Try clearing your filters to view all available picks.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="picks-btn-ripple inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1b6d56] hover:bg-[#164f3c] text-white text-sm font-semibold"
+            >
+              Clear filters
+            </button>
+          </section>
+        )}
+
+        {/* 4-Column Deal Grid */}
+        {status === 'ready' && visibleDeals.length > 0 && (
+          <div className="space-y-7">
+            <div
+              data-landmark="card-grid"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch"
+            >
+              {visibleDeals.map((deal) => (
+                <DealCard key={deal.id} deal={deal} />
+              ))}
+            </div>
+
+            {loadMoreError && (
+              <div className="rounded-xl bg-[#fef3e8] border border-[#f2d0a9] p-3.5 text-sm text-[#92661d] text-center">
+                Could not load more deals: {loadMoreError}
+              </div>
+            )}
+
+            {hasMore && (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  disabled={loadingMore}
+                  onClick={() => void handleLoadMore()}
+                  className="picks-btn-ripple inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white border border-[#d4b872] hover:bg-[#f7f0dc] disabled:opacity-60 text-[#191917] text-sm font-semibold shadow-xs"
+                >
+                  {loadingMore ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      <span>Loading more deals...</span>
+                    </>
+                  ) : (
+                    <span>Load More Deals</span>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Affiliate Disclosure Note */}
         <div
           role="note"
           aria-label="Affiliate disclosure"
-          className="flex items-start gap-3 p-4 rounded-2xl bg-[#F1F5F2] border border-[#DCE5DE] text-xs sm:text-sm text-[#394A40]"
+          className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#f7f2e5] border border-[#e9ddc3] text-xs text-[#5a5b56]"
         >
-          <Info className="w-4 h-4 text-[#2F5D46] shrink-0 mt-0.5" aria-hidden="true" />
+          <Info className="w-4 h-4 text-[#856826] shrink-0 mt-0.5" aria-hidden="true" />
           <p>
-            <strong>Affiliate Disclosure:</strong> Dhrudhi Picks may earn a commission when you purchase through verified affiliate links on our deal pages, at no extra cost to you. Prices and offers are shown as last checked.
+            <strong className="text-[#191917]">Affiliate Disclosure:</strong> Dhrudhi Picks may earn a commission when you purchase through verified affiliate links, at no extra cost to you. Prices and offers are shown as last checked.
           </p>
         </div>
       </section>
 
-      {/* Filters */}
-      {(marketplaceOptions.length > 0 || categoryOptions.length > 0 || hasActiveFilters) && (
-        <section
-          aria-label="Deal filters"
-          className="bg-white rounded-2xl border border-[#E5EBE6] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm text-[#394A40]">
-              <span className="font-medium">Marketplace</span>
-              <select
-                aria-label="Filter by marketplace"
-                value={marketplaceFilter}
-                onChange={(e) => setMarketplaceFilter(e.target.value)}
-                className="rounded-xl border border-[#D4DFD7] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1B2620] focus:outline-none focus:ring-2 focus:ring-[#2F5D46]"
-              >
-                <option value="">All Marketplaces</option>
-                {marketplaceOptions.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </label>
+      {/* Bottom Store Strip */}
+      <section
+        aria-label="Browse by Top Verified Stores"
+        data-landmark="store-strip"
+        className="w-full border-t border-[#e9ddc3]/80 bg-[#fdfaf1]"
+      >
+        <div className="max-w-[1072px] mx-auto px-4 sm:px-6 py-3 md:h-[58px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+          <span className="picks-serif font-bold text-sm text-[#191917] shrink-0">
+            Browse by Top Verified Stores
+          </span>
 
-            {categoryOptions.length > 0 && (
-              <label className="flex items-center gap-2 text-sm text-[#394A40]">
-                <span className="font-medium">Category</span>
-                <select
-                  aria-label="Filter by category"
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="rounded-xl border border-[#D4DFD7] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1B2620] focus:outline-none focus:ring-2 focus:ring-[#2F5D46]"
+          <div className="flex items-center gap-5 overflow-x-auto max-w-[calc(100vw-2rem)] md:max-w-none py-1">
+            {FEATURED_STORES.map((store) => {
+              const active = marketplaceFilter === store;
+              return (
+                <button
+                  key={store}
+                  type="button"
+                  onClick={() => {
+                    setMarketplaceFilter(active ? '' : store);
+                    document.getElementById('picks-grid')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className={`shrink-0 px-2 py-1 rounded-lg transition-colors ${
+                    active ? 'bg-[#f7f0dc] ring-1 ring-[#d4b872]' : 'hover:bg-[#f5f1e6]'
+                  }`}
                 >
-                  <option value="">All Categories</option>
-                  {categoryOptions.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+                  <MarketplaceBadge marketplace={store} />
+                </button>
+              );
+            })}
           </div>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-[#D4DFD7] text-xs font-semibold text-[#2F5D46] hover:bg-[#E9F0EB] transition-colors"
-            >
-              Clear filters
-            </button>
-          )}
-        </section>
-      )}
-
-      {/* Initial Loading State */}
-      {status === 'loading' && (
-        <section aria-busy="true" aria-label="Loading deals">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl border border-[#E5EBE6] overflow-hidden animate-pulse"
-              >
-                <div className="aspect-[4/3] bg-[#EEF2EE]" />
-                <div className="p-5 space-y-3">
-                  <div className="h-3 w-20 bg-[#E5EBE6] rounded" />
-                  <div className="h-5 w-4/5 bg-[#E5EBE6] rounded" />
-                  <div className="h-6 w-28 bg-[#DCE5DE] rounded" />
-                  <div className="pt-3 border-t border-[#F0F3F0] flex justify-between items-center">
-                    <div className="h-3 w-28 bg-[#E5EBE6] rounded" />
-                    <div className="h-8 w-24 bg-[#DCE5DE] rounded-xl" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Unconfigured Firebase State */}
-      {status === 'unconfigured' && (
-        <section className="bg-white rounded-2xl border border-[#E5EBE6] p-8 sm:p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#E9F0EB] text-[#2F5D46] flex items-center justify-center mx-auto">
-            <Info className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <h2 className="text-xl font-semibold text-[#1B2620]">
-            Live deals feed is not configured
-          </h2>
-          <p className="text-sm text-[#4B5951] max-w-md mx-auto">
-            {errorMessage ?? 'Firebase client settings are not available in this environment yet.'}
-          </p>
-        </section>
-      )}
-
-      {/* Error State */}
-      {status === 'error' && (
-        <section
-          role="alert"
-          className="bg-white rounded-2xl border border-[#E8D4D4] p-8 sm:p-12 text-center space-y-4"
-        >
-          <div className="w-12 h-12 rounded-2xl bg-[#FDF2F2] text-[#9B2C2C] flex items-center justify-center mx-auto">
-            <AlertCircle className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold text-[#1B2620]">
-              Unable to load deals right now
-            </h2>
-            <p className="text-sm text-[#4B5951] max-w-md mx-auto">
-              {errorMessage ?? 'Please check your connection and try again.'}
-            </p>
-          </div>
           <button
             type="button"
-            onClick={() => void fetchInitial()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2F5D46] hover:bg-[#244937] text-white text-sm font-semibold transition-colors"
+            onClick={() => {
+              clearFilters();
+              document.getElementById('picks-grid')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#d4b872] bg-[#f7f0dc] hover:bg-[#f1e5c4] text-[#191917] text-xs font-semibold transition-colors"
           >
-            <RefreshCw className="w-4 h-4" aria-hidden="true" />
-            <span>Try again</span>
+            <span>View all stores</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
-        </section>
-      )}
-
-      {/* Empty State (no filters) */}
-      {status === 'ready' && deals.length === 0 && !hasActiveFilters && (
-        <section className="bg-white rounded-2xl border border-[#E5EBE6] p-8 sm:p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#E9F0EB] text-[#2F5D46] flex items-center justify-center mx-auto">
-            <ShoppingBag className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <h2 className="text-xl font-semibold text-[#1B2620]">
-            No published deals right now
-          </h2>
-          <p className="text-sm text-[#4B5951] max-w-md mx-auto">
-            Freshly verified deals will appear here automatically as soon as they are published.
-          </p>
-        </section>
-      )}
-
-      {/* No-Results State (filters active) */}
-      {status === 'ready' && deals.length === 0 && hasActiveFilters && (
-        <section className="bg-white rounded-2xl border border-[#E5EBE6] p-8 sm:p-12 text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#E9F0EB] text-[#2F5D46] flex items-center justify-center mx-auto">
-            <SearchX className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold text-[#1B2620]">
-              No matching deals found
-            </h2>
-            <p className="text-sm text-[#4B5951] max-w-md mx-auto">
-              Try clearing or changing your marketplace and category filters.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2F5D46] hover:bg-[#244937] text-white text-sm font-semibold transition-colors"
-          >
-            Clear filters
-          </button>
-        </section>
-      )}
-
-      {/* Deals Grid + Load More */}
-      {status === 'ready' && deals.length > 0 && (
-        <section aria-label="Published deals" className="space-y-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {deals.map((deal) => (
-              <DealCard key={deal.id} deal={deal} />
-            ))}
-          </div>
-
-          {loadMoreError && (
-            <div
-              role="alert"
-              className="p-4 rounded-xl bg-[#FDF2F2] border border-[#E8D4D4] text-sm text-[#9B2C2C] text-center"
-            >
-              Unable to load more deals: {loadMoreError}
-            </div>
-          )}
-
-          {hasMore && (
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={() => void handleLoadMore()}
-                disabled={loadingMore}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-[#C9D7CD] hover:border-[#2F5D46] hover:bg-[#E9F0EB]/50 text-[#1B2620] text-sm font-semibold transition-colors disabled:opacity-60"
-              >
-                {loadingMore ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[#2F5D46]" aria-hidden="true" />
-                    <span>Loading more deals...</span>
-                  </>
-                ) : (
-                  <span>Load More Deals</span>
-                )}
-              </button>
-            </div>
-          )}
-        </section>
-      )}
+        </div>
+      </section>
     </div>
   );
 }

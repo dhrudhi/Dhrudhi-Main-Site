@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "build": "node scripts/check-prod-env.mjs && next build --turbopack && node scripts/verify-prod-out.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -38,6 +38,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.3",
     "jsdom": "^31.0.1",
+    "playwright": "^1.65.2",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.7"

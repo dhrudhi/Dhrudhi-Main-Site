@@ -1,64 +1,147 @@
-import React from 'react';
+'use client';
+
+import React, { createContext, useContext, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Leaf, ArrowLeft } from 'lucide-react';
+import { Leaf, Zap, Star } from 'lucide-react';
+import { formatCheckedTimestamp } from '@/lib/deals/dealFormatters';
+
+export interface PicksLiveSummary {
+  liveCount: number;
+  lastUpdatedAt: string | null;
+}
+
+interface PicksSummaryContextValue {
+  summary: PicksLiveSummary;
+  setSummary: React.Dispatch<React.SetStateAction<PicksLiveSummary>>;
+}
+
+const PicksSummaryContext = createContext<PicksSummaryContextValue | null>(null);
+
+export function usePicksSummary(): PicksSummaryContextValue | null {
+  return useContext(PicksSummaryContext);
+}
+
+export function getConfiguredChannelUrl(): string | null {
+  const tg = process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL?.trim();
+  const wa = process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL?.trim();
+  if (tg) return tg;
+  if (wa) return wa;
+  return null;
+}
 
 interface PicksShellProps {
   children: React.ReactNode;
 }
 
 export default function PicksShell({ children }: PicksShellProps) {
+  const [summary, setSummary] = useState<PicksLiveSummary>({
+    liveCount: 0,
+    lastUpdatedAt: null,
+  });
+
+  const channelUrl = getConfiguredChannelUrl();
+  const lastUpdatedText = useMemo(
+    () => (summary.lastUpdatedAt ? formatCheckedTimestamp(summary.lastUpdatedAt) : null),
+    [summary.lastUpdatedAt],
+  );
+
+  const announcementText =
+    summary.liveCount > 0 && lastUpdatedText
+      ? `${summary.liveCount} ${summary.liveCount === 1 ? 'deal' : 'deals'} live - last updated ${lastUpdatedText}`
+      : summary.liveCount > 0
+        ? `${summary.liveCount} ${summary.liveCount === 1 ? 'deal' : 'deals'} live`
+        : 'Curated deals updated daily';
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1B2620]">
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5EBE6]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+    <PicksSummaryContext.Provider value={{ summary, setSummary }}>
+      <div className="picks-theme min-h-screen flex flex-col bg-[#fcfbf6] text-[#191917] overflow-x-hidden">
+        {/* Top Announcement Bar */}
+        <div
+          data-landmark="announcement-bar"
+          className="w-full h-[58px] bg-[#fafafa] border-b border-[#e9ddc3]/70 px-4 flex flex-col items-center justify-center gap-0.5 text-center"
+        >
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#191917]">
+            <span className="picks-pulse-dot shrink-0" aria-hidden="true" />
+            <span>{announcementText}</span>
+          </div>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f5f1e6] border border-[#e9ddc3] text-[11px] font-medium text-[#5a5b56]">
+            Every price shows when we last checked it
+          </span>
+        </div>
+
+        {/* Header */}
+        <header
+          data-landmark="header"
+          className="sticky top-0 z-40 bg-[#fcfbf6]/95 backdrop-blur-md border-b border-[#e9ddc3]/60"
+        >
+          <div className="max-w-[1072px] mx-auto px-4 sm:px-6 h-[66px] flex items-center justify-between gap-3">
             <Link
               href="/picks/"
-              className="inline-flex items-center gap-2.5 text-[#1B2620] hover:text-[#2F5D46] transition-colors"
+              className="inline-flex items-center gap-2.5 text-[#191917] hover:text-[#1b6d56] transition-colors"
             >
-              <span className="w-9 h-9 rounded-xl bg-[#2F5D46] text-white flex items-center justify-center shadow-xs">
-                <Leaf className="w-4 h-4" aria-hidden="true" />
+              <span
+                className="w-8 h-8 rounded-full flex items-center justify-center shadow-xs border border-[#d4b872]"
+                style={{
+                  background: 'linear-gradient(135deg, #f5dc88 0%, #c89b3c 100%)',
+                }}
+              >
+                <Leaf className="w-4 h-4 text-[#191917]" aria-hidden="true" />
               </span>
-              <span className="font-semibold text-lg tracking-tight">
+              <span className="picks-serif font-bold text-xl tracking-tight">
                 Dhrudhi Picks
               </span>
             </Link>
-          </div>
 
-          <nav aria-label="Picks navigation" className="flex items-center gap-4 text-sm font-medium">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-[#4B5951] hover:text-[#2F5D46] transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Dhrudhi Home</span>
-            </Link>
-          </nav>
-        </div>
-      </header>
+            <nav aria-label="Picks navigation" className="flex items-center gap-2.5">
+              <Link
+                href="/picks/deals/"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#d4b872] bg-white hover:bg-[#f5f1e6] text-[#191917] text-xs font-semibold transition-colors"
+              >
+                <Zap className="w-3.5 h-3.5 text-[#856826]" aria-hidden="true" />
+                <span>Latest Deals</span>
+              </Link>
 
-      <main id="main-content" className="flex-1">
-        {children}
-      </main>
+              {channelUrl && (
+                <a
+                  href={channelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#d4b872] text-[#191917] text-xs font-semibold shadow-xs transition-transform hover:-translate-y-0.5"
+                  style={{
+                    background: 'linear-gradient(135deg, #f5dc88 0%, #e4c26b 100%)',
+                  }}
+                >
+                  <Star className="w-3.5 h-3.5 text-[#191917]" aria-hidden="true" />
+                  <span>Join our channel</span>
+                </a>
+              )}
+            </nav>
+          </div>
+        </header>
 
-      <footer className="border-t border-[#E5EBE6] bg-[#F4F2ED] text-[#4B5951]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
-          <div className="space-y-1">
-            <p className="font-medium text-[#1B2620]">Dhrudhi Picks</p>
-            <p className="text-xs text-[#5B6860] max-w-xl">
-              Affiliate Disclosure: Dhrudhi Picks may earn a commission from qualifying purchases made through verified affiliate links at no extra cost to you.
-            </p>
+        <main id="main-content" className="flex-1 min-w-0 w-full">
+          {children}
+        </main>
+
+        <footer className="border-t border-[#e9ddc3] bg-[#fdfaf1] text-[#5a5b56]">
+          <div className="max-w-[1072px] mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
+            <div className="space-y-1">
+              <p className="picks-serif font-bold text-[#191917]">Dhrudhi Picks</p>
+              <p className="text-xs text-[#5a5b56] max-w-xl">
+                Affiliate Disclosure: Dhrudhi Picks may earn a commission from qualifying purchases made through verified affiliate links at no extra cost to you.
+              </p>
+            </div>
+            <div className="flex items-center gap-5 text-xs font-medium">
+              <Link href="/" className="hover:text-[#1b6d56] transition-colors">
+                Home
+              </Link>
+              <Link href="/picks/" className="hover:text-[#1b6d56] transition-colors">
+                All Deals
+              </Link>
+            </div>
           </div>
-          <div className="flex items-center gap-5 text-xs font-medium">
-            <Link href="/" className="hover:text-[#2F5D46] transition-colors">
-              Home
-            </Link>
-            <Link href="/picks/" className="hover:text-[#2F5D46] transition-colors">
-              All Deals
-            </Link>
-          </div>
-        </div>
-      </footer>
-    </div>
+        </footer>
+      </div>
+    </PicksSummaryContext.Provider>
   );
 }

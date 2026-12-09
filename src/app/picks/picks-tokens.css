@@ -1,0 +1,171 @@
+/* Extracted from design/picks-reference.png (see design/tokens-report.md) */
+:root {
+  --picks-bg-page-cream: #fcfbf6;
+  --picks-bg-announcement: #fafafa;
+  --picks-bg-hero-warm: #f5f1e6;
+  --picks-bg-card: #ffffff;
+  --picks-bg-card-media: #f8f4eb;
+  --picks-bg-trust-strip: #f7f2e5;
+  --picks-bg-store-strip: #fdfaf1;
+
+  --picks-btn-green-primary: #1b6d56;
+  --picks-btn-green-hover: #164f3c;
+  --picks-btn-gold-start: #f5dc88;
+  --picks-btn-gold-end: #e4c26b;
+  --picks-btn-gold-pill: #f1d081;
+
+  /* Raw reference gold (#b29c62) is 2.59:1 on cream; darkened minimally to #856826 (4.82:1) for WCAG AA */
+  --picks-accent-gold-raw: #b29c62;
+  --picks-accent-gold: #856826;
+
+  /* Raw reference badge (#bd9853) is 2.70:1 with white text; darkened minimally to #92661d (4.58:1) for WCAG AA */
+  --picks-badge-discount-raw: #bd9853;
+  --picks-badge-discount: #92661d;
+
+  --picks-border-gold: #e9ddc3;
+  --picks-border-gold-strong: #d4b872;
+  --picks-border-card: #e8e2d3;
+
+  --picks-text-primary: #191917;
+  --picks-text-muted: #5a5b56;
+  --picks-pulse-dot: #1f8a5b;
+
+  --picks-radius-card: 16px;
+  --picks-radius-pill: 9999px;
+  --picks-shadow-card: 0 2px 10px -2px rgba(25, 25, 23, 0.05);
+  --picks-shadow-card-hover: 0 14px 30px -8px rgba(146, 102, 29, 0.24), 0 0 0 1px #d4b872;
+}
+
+html:has(.picks-theme),
+body:has(.picks-theme) {
+  overflow-x: hidden;
+  background: var(--picks-bg-page-cream);
+  color: var(--picks-text-primary);
+}
+
+.picks-theme {
+  background-color: var(--picks-bg-page-cream);
+  color: var(--picks-text-primary);
+  font-family: var(--font-picks-sans, 'Inter', system-ui, -apple-system, sans-serif);
+}
+
+.picks-serif {
+  font-family: var(--font-picks-serif, 'Playfair Display', Georgia, serif);
+}
+
+/* Pulsing live dot */
+@keyframes picks-pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.picks-pulse-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+}
+
+.picks-pulse-dot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: var(--picks-pulse-dot);
+  animation: picks-pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.picks-pulse-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--picks-pulse-dot);
+}
+
+/* Subtle hero float (desktop only) */
+@keyframes picks-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (min-width: 768px) {
+  .picks-hero-float {
+    animation: picks-float 5.5s ease-in-out infinite;
+  }
+}
+
+/* Card base + hover/focus state */
+.picks-card {
+  background-color: var(--picks-bg-card);
+  border: 1px solid var(--picks-border-card);
+  border-radius: var(--picks-radius-card);
+  box-shadow: var(--picks-shadow-card);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+}
+
+.picks-card:hover,
+.picks-card:focus-within {
+  transform: translateY(-4px);
+  border-color: var(--picks-border-gold-strong);
+  box-shadow: var(--picks-shadow-card-hover);
+}
+
+/* CSS-only button click/hover ripple */
+.picks-btn-ripple {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.picks-btn-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.32) 0%, transparent 65%);
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 320ms ease, opacity 320ms ease;
+  pointer-events: none;
+}
+
+.picks-btn-ripple:active::after {
+  transform: scale(2.2);
+  opacity: 1;
+  transition: transform 0ms, opacity 0ms;
+}
+
+/* Respect prefers-reduced-motion: disable all motion */
+@media (prefers-reduced-motion: reduce) {
+  .picks-pulse-dot::before,
+  .picks-hero-float {
+    animation: none !important;
+  }
+
+  .picks-card,
+  .picks-card:hover,
+  .picks-card:focus-within,
+  .picks-btn-ripple,
+  .picks-btn-ripple::after {
+    transition: none !important;
+    transform: none !important;
+  }
+}

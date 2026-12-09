@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import PicksCatalog from '@/components/picks/PicksCatalog';
 import PicksShell from '@/components/picks/PicksShell';
+import { PICKS_PREVIEW_FIXTURES } from '@/lib/deals/picksFixtures';
 
 export const metadata: Metadata = {
   title: 'Dhrudhi Picks — Curated Indian Deals & Verified Offers',
@@ -26,9 +27,12 @@ export const metadata: Metadata = {
 };
 
 export default function PicksPage() {
+  const previewDeals =
+    process.env.NEXT_PUBLIC_PICKS_PREVIEW === '1' ? PICKS_PREVIEW_FIXTURES : undefined;
+
   return (
     <PicksShell>
-      <PicksCatalog />
+      <PicksCatalog previewDeals={previewDeals} />
     </PicksShell>
   );
 }
