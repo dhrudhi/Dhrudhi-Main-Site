@@ -474,16 +474,16 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
           </div>
 
           <div className="md:col-span-6 flex justify-center md:justify-end min-w-0">
-            <div ref={heroParallaxRef} className="relative w-full max-w-[40rem] lg:w-[125%] lg:max-w-none lg:-mr-[8%] shrink-0">
+            <div ref={heroParallaxRef} className="relative w-full max-w-[40rem] lg:w-[125%] lg:max-w-[785px] lg:-mr-[8%] shrink-0">
               <div className="picks-hero-float picks-hero-sweep relative overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/picks/hero-crop-960.webp"
-                  srcSet="/picks/hero-crop-640.webp 640w, /picks/hero-crop-960.webp 960w, /picks/hero-crop-1320.webp 1320w"
-                  sizes="(max-width: 767px) 92vw, 40rem"
+                  src="/picks/hero-native-785.webp"
+                  srcSet="/picks/hero-native-560.webp 560w, /picks/hero-native-785.webp 785w"
+                  sizes="(max-width: 767px) 92vw, 785px"
                   alt="Curated products including a laptop, wireless headphones, smartwatch, handbag, sunglasses, camera, and espresso maker displayed on marble and gold-rimmed pedestals"
-                  width={920}
-                  height={615}
+                  width={785}
+                  height={525}
                   fetchPriority="high"
                   decoding="async"
                   className="picks-hero-mask w-full h-auto object-contain mix-blend-multiply"
