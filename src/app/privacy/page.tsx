@@ -28,8 +28,8 @@ export default function PrivacyPage() {
         {
           heading: 'Privacy Contact',
           body: [
-            'Data Controller: [TODO: Operator Legal Name], [TODO: Postal Address].',
-            'Questions: [TODO: Contact Email].',
+            'Data Controller: Dhruv Arjun, ITPL Main road Whitefiled Bangalore.',
+            'Questions: hello@dhrudhi.in.',
           ],
         },
       ]}

@@ -21,9 +21,9 @@ export default function AboutPage() {
         {
           heading: 'Operator Details',
           body: [
-            'Operated by: [TODO: Operator Legal Name].',
-            'Registered Location: [TODO: City, State, Postal Address].',
-            'Contact: [TODO: Contact Email].',
+            'Operated by: Dhruv Arjun.',
+            'Registered Location: ITPL Main road Whitefiled Bangalore.',
+            'Contact: hello@dhrudhi.in.',
           ],
         },
       ]}

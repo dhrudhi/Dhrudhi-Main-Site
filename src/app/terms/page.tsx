@@ -27,8 +27,8 @@ export default function TermsPage() {
         {
           heading: 'Operator & Jurisdiction',
           body: [
-            'Operator: [TODO: Operator Legal Name], [TODO: Postal Address].',
-            'Contact: [TODO: Contact Email].',
+            'Operator: Dhruv Arjun, ITPL Main road Whitefiled Bangalore.',
+            'Contact: hello@dhrudhi.in.',
           ],
         },
       ]}
