@@ -79,7 +79,7 @@ async function main() {
         const rootFont = getComputedStyle(document.documentElement).fontSize;
         const container = document.querySelector('[data-landmark="trust-strip"]');
         const cr = container ? container.getBoundingClientRect() : null;
-        const heroImg = document.querySelector('img[srcset*="hero-800.webp"]');
+        const heroImg = document.querySelector('img[srcset*="hero-crop-640.webp"]');
         const heroCs = heroImg ? getComputedStyle(heroImg) : null;
         const pick = (sel) => {
           const el = document.querySelector(sel);

@@ -403,7 +403,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
         </div>
 
         <div className="relative z-10 picks-container pt-2 pb-10 grid grid-cols-1 md:grid-cols-12 items-center gap-6">
-          <div className="md:col-span-6 space-y-2.5 min-w-0">
+          <div className="md:col-span-6 lg:col-span-5 space-y-2.5 min-w-0">
             <h1
               data-landmark="hero-headline"
               className="picks-serif font-bold text-[34px] sm:text-[40px] md:text-[44px] leading-[1.06] tracking-[-0.02em] text-[#191917]"
@@ -451,17 +451,17 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
             </div>
           </div>
 
-          <div className="md:col-span-6 flex justify-center md:justify-end min-w-0">
-            <div ref={heroParallaxRef} className="relative w-full max-w-[32.5rem]">
+          <div className="md:col-span-6 lg:col-span-7 flex justify-center md:justify-end min-w-0">
+            <div ref={heroParallaxRef} className="relative w-full max-w-[42rem]">
               <div className="picks-hero-float picks-hero-sweep relative overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/picks/hero-1200.webp"
-                  srcSet="/picks/hero-800.webp 800w, /picks/hero-1200.webp 1200w, /picks/hero-1800.webp 1800w"
-                  sizes="(max-width: 767px) 92vw, 32.5rem"
+                  src="/picks/hero-crop-960.webp"
+                  srcSet="/picks/hero-crop-640.webp 640w, /picks/hero-crop-960.webp 960w, /picks/hero-crop-1320.webp 1320w"
+                  sizes="(max-width: 767px) 92vw, 42rem"
                   alt="Curated products including a laptop, wireless headphones, smartwatch, handbag, sunglasses, camera, and espresso maker displayed on marble and gold-rimmed pedestals"
-                  width={520}
-                  height={346}
+                  width={880}
+                  height={587}
                   fetchPriority="high"
                   decoding="async"
                   className="picks-hero-mask w-full h-auto object-contain mix-blend-multiply"
