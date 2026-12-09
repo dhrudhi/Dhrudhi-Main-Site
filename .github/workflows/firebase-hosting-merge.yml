@@ -54,7 +54,7 @@ jobs:
       - name: Deploy to Firebase
         uses: w9jds/firebase-action@master
         with:
-          args: deploy --project=${{ env.FIREBASE_PROJECT_ID }}
+          args: deploy --only hosting --project=${{ env.FIREBASE_PROJECT_ID }}
         env:
           GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DHRUDHI_LABS_WEBSITE }}
       - name: Deployment notification
