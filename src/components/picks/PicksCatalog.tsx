@@ -4,14 +4,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   ArrowRight,
-  Backpack,
   BadgePercent,
   Baby,
   CookingPot,
   Footprints,
   Headphones,
   Info,
-  Laptop,
   LayoutGrid,
   Loader2,
   RefreshCw,
@@ -19,10 +17,10 @@ import {
   Shirt,
   ShoppingBag,
   Sparkles,
-  Watch,
   type LucideIcon,
 } from 'lucide-react';
 import { DEFAULT_DEALS_PAGE_SIZE, type DealFirestoreAdapter } from '@/lib/deals/dealRepository';
+import { DEAL_GROUPS, groupForCategory, type DealGroup } from '@/lib/deals/dealGroups';
 import { loadDealsBatch, mergeDealsWithoutDuplicates } from '@/lib/deals/dealPagination';
 import DealCard, { type DealCardDeal } from './DealCard';
 import MarketplaceBadge from './MarketplaceBadge';
@@ -35,18 +33,14 @@ interface PicksCatalogProps {
   previewDeals?: DealCardDeal[];
 }
 
-// Categories the collector assigns, shown even before a deal exists so visitors can see what is covered.
-const CATEGORY_STRIP: ReadonlyArray<{ name: string; icon: LucideIcon }> = [
-  { name: 'Electronics & Audio', icon: Headphones },
-  { name: 'Computers & Storage', icon: Laptop },
-  { name: 'Smartwatches & Wearables', icon: Watch },
-  { name: 'Apparel & Fashion', icon: Shirt },
-  { name: 'Footwear', icon: Footprints },
-  { name: 'Bags & Luggage', icon: Backpack },
-  { name: 'Beauty & Personal Care', icon: Sparkles },
-  { name: 'Home & Kitchen', icon: CookingPot },
-  { name: 'Kids', icon: Baby },
-];
+const GROUP_ICONS: Record<DealGroup, LucideIcon> = {
+  Electronics: Headphones,
+  Fashion: Shirt,
+  Footwear: Footprints,
+  'Home & Kitchen': CookingPot,
+  Kids: Baby,
+  More: ShoppingBag,
+};
 
 const FEATURED_STORES = ['Amazon', 'Flipkart', 'Myntra', 'AJIO', 'FirstCry', 'Croma'] as const;
 
@@ -211,20 +205,12 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
   }, []);
 
   const [knownMarketplaces, setKnownMarketplaces] = useState<string[]>([]);
-  const [knownCategories, setKnownCategories] = useState<string[]>([]);
 
   const recordFacetOptions = useCallback((loaded: DealCardDeal[]) => {
     setKnownMarketplaces((prev) => {
       const set = new Set(prev);
       for (const d of loaded) {
         if (d.marketplace) set.add(d.marketplace);
-      }
-      return Array.from(set).sort((a, b) => a.localeCompare(b));
-    });
-    setKnownCategories((prev) => {
-      const set = new Set(prev);
-      for (const d of loaded) {
-        if (d.category) set.add(d.category);
       }
       return Array.from(set).sort((a, b) => a.localeCompare(b));
     });
@@ -253,7 +239,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
       }
       const filtered = previewDeals.filter((d) => {
         if (marketplaceFilter && d.marketplace !== marketplaceFilter) return false;
-        if (categoryFilter && d.category !== categoryFilter) return false;
+        if (categoryFilter && groupForCategory(d.category) !== categoryFilter) return false;
         return true;
       });
       setDeals(filtered);
@@ -272,7 +258,6 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
       {
         pageSize: DEFAULT_DEALS_PAGE_SIZE,
         marketplace: marketplaceFilter || undefined,
-        category: categoryFilter || undefined,
       },
       adapter,
     );
@@ -291,7 +276,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
     setHasMore(res.hasMore);
     recordFacetOptions(res.deals);
     setStatus('ready');
-  }, [marketplaceFilter, categoryFilter, recordFacetOptions, adapter, previewDeals]);
+  }, [marketplaceFilter, recordFacetOptions, adapter, previewDeals, categoryFilter]);
 
   useEffect(() => {
     void fetchInitial();
@@ -326,7 +311,6 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
         pageSize: DEFAULT_DEALS_PAGE_SIZE,
         cursor: nextCursor,
         marketplace: marketplaceFilter || undefined,
-        category: categoryFilter || undefined,
       },
       adapter,
     );
@@ -359,14 +343,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [knownMarketplaces, marketplaceFilter]);
 
-  // Fixed collector categories first (stable order), then any other category seen in loaded deals.
-  const categoryOptions = useMemo(() => {
-    const fixed = CATEGORY_STRIP.map((c) => c.name);
-    const extras = new Set(knownCategories);
-    if (categoryFilter) extras.add(categoryFilter);
-    for (const name of fixed) extras.delete(name);
-    return [...fixed, ...Array.from(extras).sort((x, y) => x.localeCompare(y))];
-  }, [knownCategories, categoryFilter]);
+  const categoryOptions: readonly DealGroup[] = DEAL_GROUPS;
 
   const hasFeaturedDeals = useMemo(
     () => deals.some((d) => Boolean(d.featured)),
@@ -376,11 +353,12 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
   const visibleDeals = useMemo(
     () =>
       deals.filter((d) => {
+        if (categoryFilter && groupForCategory(d.category) !== categoryFilter) return false;
         if (featuredOnly && !d.featured) return false;
         if (offersOnly && !d.couponCode && !d.bankOfferText) return false;
         return true;
       }),
-    [deals, featuredOnly, offersOnly],
+    [deals, featuredOnly, offersOnly, categoryFilter],
   );
 
   return (
@@ -523,7 +501,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
           className="rounded-2xl border border-[#e9ddc3] shadow-xs px-3 py-2.5"
           style={{ background: 'linear-gradient(180deg, #fcfaf3 0%, #f5efe0 100%)' }}
         >
-          <ul className="flex items-stretch gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:thin]">
+          <ul className="flex flex-wrap items-stretch justify-center gap-1.5">
             <li className="shrink-0">
               <StripButton
                 icon={LayoutGrid}
@@ -537,7 +515,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
               />
             </li>
             {categoryOptions.map((cat) => {
-              const icon = CATEGORY_STRIP.find((c) => c.name === cat)?.icon ?? ShoppingBag;
+              const icon = GROUP_ICONS[cat];
               const active = categoryFilter === cat;
               return (
                 <li key={cat} className="shrink-0">
@@ -556,7 +534,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
             <li className="shrink-0">
               <StripButton
                 icon={BadgePercent}
-                label="Coupons & bank offers"
+                label="Coupons & Offers"
                 active={offersOnly}
                 onClick={() => setOffersOnly((prev) => !prev)}
               />
@@ -807,12 +785,12 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
         data-landmark="store-strip"
         className="w-full border-t border-[#e9ddc3]/80 bg-[#fdfaf1]"
       >
-        <div className="picks-container py-3 md:h-[58px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+        <div className="picks-container py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0">
           <span className="font-bold text-sm text-[#191917] tracking-tight shrink-0">
             Shop by marketplace
           </span>
 
-          <div className="flex items-center gap-3 md:gap-4 overflow-x-auto md:overflow-visible max-w-[calc(100vw-2rem)] md:max-w-none py-1">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 py-1">
             {FEATURED_STORES.map((store) => {
               const active = marketplaceFilter === store;
               return (
@@ -823,8 +801,8 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
                     setMarketplaceFilter(active ? '' : store);
                     document.getElementById('picks-grid')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className={`shrink-0 px-1.5 py-1 rounded-lg transition-colors ${
-                    active ? 'bg-[#f7f0dc] ring-1 ring-[#d4b872]' : 'hover:bg-[#f5f1e6]'
+                  className={`shrink-0 min-w-[104px] h-11 px-3 inline-flex items-center justify-center rounded-xl border transition-colors ${
+                    active ? 'bg-[#f7f0dc] border-[#d4b872]' : 'bg-white/70 border-[#efe6cf] hover:bg-white hover:border-[#d4b872]'
                   }`}
                 >
                   <MarketplaceBadge
