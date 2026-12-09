@@ -42,11 +42,34 @@
   --amazon-clear-y: 6px;
 }
 
+html:has(.picks-theme) {
+  font-size: clamp(16px, calc(10px + 0.4vw), 22px);
+}
+
 html:has(.picks-theme),
 body:has(.picks-theme) {
   overflow-x: hidden;
   background: var(--picks-bg-page-cream) !important;
   color: var(--picks-text-primary) !important;
+}
+
+.picks-container {
+  width: 100%;
+  max-width: 67rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .picks-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1520px) {
+  .picks-container {
+    max-width: 82rem;
+  }
 }
 
 .picks-theme {
@@ -146,8 +169,8 @@ body:has(.picks-theme) {
 }
 
 .picks-hero-mask {
-  -webkit-mask-image: radial-gradient(ellipse 86% 84% at 52% 52%, #000 58%, transparent 99%);
-  mask-image: radial-gradient(ellipse 86% 84% at 52% 52%, #000 58%, transparent 99%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 52% 52%, #000 48%, transparent 88%);
+  mask-image: radial-gradient(ellipse 68% 66% at 52% 52%, #000 48%, transparent 88%);
 }
 
 .picks-hero-float {

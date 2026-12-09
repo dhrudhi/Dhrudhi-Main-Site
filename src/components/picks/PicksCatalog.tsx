@@ -402,7 +402,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
           ))}
         </div>
 
-        <div className="relative z-10 max-w-[1072px] mx-auto px-4 sm:px-6 pt-2 pb-10 grid grid-cols-1 md:grid-cols-12 items-center gap-6">
+        <div className="relative z-10 picks-container pt-2 pb-10 grid grid-cols-1 md:grid-cols-12 items-center gap-6">
           <div className="md:col-span-6 space-y-2.5 min-w-0">
             <h1
               data-landmark="hero-headline"
@@ -452,19 +452,19 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
           </div>
 
           <div className="md:col-span-6 flex justify-center md:justify-end min-w-0">
-            <div ref={heroParallaxRef} className="relative w-full max-w-[520px]">
-              <div className="picks-hero-float picks-hero-sweep relative overflow-hidden rounded-2xl">
+            <div ref={heroParallaxRef} className="relative w-full max-w-[32.5rem]">
+              <div className="picks-hero-float picks-hero-sweep relative overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/picks/hero-1200.webp"
                   srcSet="/picks/hero-800.webp 800w, /picks/hero-1200.webp 1200w, /picks/hero-1800.webp 1800w"
-                  sizes="(max-width: 767px) 92vw, 520px"
+                  sizes="(max-width: 767px) 92vw, 32.5rem"
                   alt="Curated products including a laptop, wireless headphones, smartwatch, handbag, sunglasses, camera, and espresso maker displayed on marble and gold-rimmed pedestals"
                   width={520}
                   height={346}
                   fetchPriority="high"
                   decoding="async"
-                  className="picks-hero-mask w-full h-auto object-contain"
+                  className="picks-hero-mask w-full h-auto object-contain mix-blend-multiply"
                 />
               </div>
             </div>
@@ -473,7 +473,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
       </section>
 
       {/* Trust Strip */}
-      <section aria-label="Why Dhrudhi Picks" className="max-w-[1072px] mx-auto px-4 sm:px-6 -mt-6 relative z-20">
+      <section aria-label="Why Dhrudhi Picks" className="picks-container -mt-6 relative z-20">
         <div
           data-landmark="trust-strip"
           className="rounded-2xl border border-[#e9ddc3] shadow-xs px-4 py-3.5 md:h-[56px] flex items-center"
@@ -504,7 +504,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
         ref={gridSectionRef}
         id="picks-grid"
         aria-label="Today's Top Collector Picks"
-        className={`picks-reveal ${belowHeroVisible ? 'picks-reveal-visible' : 'picks-reveal-pending'} w-full max-w-[1072px] mx-auto px-4 sm:px-6 pt-9 pb-2 space-y-3.5 overflow-x-hidden`}
+        className={`picks-reveal ${belowHeroVisible ? 'picks-reveal-visible' : 'picks-reveal-pending'} picks-container pt-9 pb-2 space-y-3.5 overflow-x-hidden`}
       >
         {/* Section Title + Category Chips */}
         <div
@@ -784,7 +784,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
         data-landmark="store-strip"
         className="w-full border-t border-[#e9ddc3]/80 bg-[#fdfaf1]"
       >
-        <div className="max-w-[1072px] mx-auto px-4 sm:px-6 py-3 md:h-[58px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+        <div className="picks-container py-3 md:h-[58px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
           <span className="font-bold text-sm text-[#191917] tracking-tight shrink-0">
             Shop by marketplace
           </span>
@@ -830,7 +830,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
       </section>
 
       {/* Affiliate Disclosure Note */}
-      <div className="max-w-[1072px] mx-auto px-4 sm:px-6 py-3">
+      <div className="picks-container py-3">
         <div
           role="note"
           aria-label="Affiliate disclosure"

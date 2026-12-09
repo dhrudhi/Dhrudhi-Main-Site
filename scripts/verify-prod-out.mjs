@@ -69,6 +69,9 @@ for (const file of walk(outDir)) {
       violations.push(`${path.relative(process.cwd(), file)} contains "${token}"`);
     }
   }
+  if (content.includes('[TODO')) {
+    violations.push(`${path.relative(process.cwd(), file)} contains "[TODO" placeholder`);
+  }
 }
 
 if (violations.length > 0) {

@@ -17,7 +17,7 @@ interface PicksInfoPageProps {
 export default function PicksInfoPage({ title, subtitle, sections }: PicksInfoPageProps) {
   return (
     <PicksShell>
-      <article className="max-w-[800px] mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <article className="picks-container py-10 space-y-8">
         <div className="space-y-3 border-b border-[#e9ddc3] pb-6">
           <Link
             href="/picks/"

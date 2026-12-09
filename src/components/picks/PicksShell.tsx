@@ -77,7 +77,7 @@ export default function PicksShell({ children }: PicksShellProps) {
           data-landmark="header"
           className="sticky top-0 z-40 bg-[#fcfbf6]/95 backdrop-blur-md border-b border-[#e9ddc3]/60"
         >
-          <div className="max-w-[1072px] mx-auto px-4 sm:px-6 h-[66px] flex items-center justify-between gap-3">
+          <div className="picks-container h-[66px] flex items-center justify-between gap-3">
             <Link
               href="/picks/"
               className="inline-flex items-center gap-2.5 text-[#191917] hover:text-[#1b6d56] transition-colors"
@@ -127,7 +127,7 @@ export default function PicksShell({ children }: PicksShellProps) {
         </main>
 
         <footer className="border-t border-[#e9ddc3] bg-[#fdfaf1] text-[#5a5b56]">
-          <div className="max-w-[1072px] mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
+          <div className="picks-container py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
             <div className="space-y-1.5">
               <p className="picks-serif font-bold text-[#191917]">Dhrudhi Picks</p>
               <p className="text-xs text-[#5a5b56] max-w-2xl">
