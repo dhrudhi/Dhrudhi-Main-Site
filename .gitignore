@@ -45,3 +45,6 @@ next-env.d.ts
 firestore-debug.log
 firebase-debug.log
 *.log
+
+.claude/state/
+.claude/settings.local.json
