@@ -322,6 +322,78 @@ body:has(.picks-theme) {
   transition: transform 0ms, opacity 0ms;
 }
 
+/* Wordmark: D and d collide, swap places, bob up and down, settle home; 8s loop */
+.picks-wordmark {
+  --picks-dd: 2.6em;
+}
+
+.picks-wordmark-accent {
+  background: linear-gradient(90deg, #a5905b 0%, #d4b56a 50%, #a5905b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.picks-dd {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  will-change: transform;
+}
+
+.picks-dd-big {
+  animation: picks-dd-big 8s cubic-bezier(0.45, 0, 0.2, 1) 1.2s infinite;
+}
+
+.picks-dd-small {
+  color: #a5905b;
+  animation: picks-dd-small 8s cubic-bezier(0.45, 0, 0.2, 1) 1.2s infinite;
+}
+
+.picks-dd-mid {
+  display: inline-block;
+  animation: picks-dd-mid 8s ease-in-out 1.2s infinite;
+}
+
+@keyframes picks-dd-big {
+  0%, 52% { transform: translate3d(0, 0, 0); }
+  58% { transform: translate3d(calc(var(--picks-dd) * 0.46), -0.12em, 0) scale(1.08, 0.94); }
+  60% { transform: translate3d(calc(var(--picks-dd) * 0.38), -0.18em, 0) rotate(-8deg); }
+  67% { transform: translate3d(var(--picks-dd), -0.32em, 0); }
+  71% { transform: translate3d(var(--picks-dd), 0.1em, 0); }
+  75% { transform: translate3d(var(--picks-dd), -0.2em, 0); }
+  79% { transform: translate3d(var(--picks-dd), 0, 0); }
+  84% { transform: translate3d(var(--picks-dd), 0, 0); }
+  94% { transform: translate3d(0, -0.08em, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes picks-dd-small {
+  0%, 52% { transform: translate3d(0, 0, 0); }
+  58% { transform: translate3d(calc(var(--picks-dd) * -0.46), 0.12em, 0) scale(1.08, 0.94); }
+  60% { transform: translate3d(calc(var(--picks-dd) * -0.38), 0.18em, 0) rotate(8deg); }
+  67% { transform: translate3d(calc(var(--picks-dd) * -1), 0.3em, 0); }
+  71% { transform: translate3d(calc(var(--picks-dd) * -1), -0.12em, 0); }
+  75% { transform: translate3d(calc(var(--picks-dd) * -1), 0.18em, 0); }
+  79% { transform: translate3d(calc(var(--picks-dd) * -1), 0, 0); }
+  84% { transform: translate3d(calc(var(--picks-dd) * -1), 0, 0); }
+  94% { transform: translate3d(0, 0.08em, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes picks-dd-mid {
+  0%, 54% { opacity: 1; }
+  60%, 66% { opacity: 0.35; }
+  72%, 86% { opacity: 1; }
+  90% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+.picks-wordmark.picks-motion-paused .picks-dd,
+.picks-wordmark.picks-motion-paused .picks-dd-mid {
+  animation-play-state: paused;
+}
+
 /* Respect prefers-reduced-motion: disable ALL animation so document.getAnimations() is empty */
 @media (prefers-reduced-motion: reduce) {
   .picks-theme *,
