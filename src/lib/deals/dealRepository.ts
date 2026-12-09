@@ -197,17 +197,25 @@ export async function fetchPublishedDealById(
       return { status: 'found', deal: validation.deal };
     }
 
+    const rawStatus = (snap.data as { status?: unknown }).status;
+    if (validation.reason === 'unpublished' || rawStatus === 'EXPIRED') {
+      return { status: 'unavailable' };
+    }
     if (validation.reason === 'expired') {
       return { status: 'expired' };
     }
-    if (validation.reason === 'unpublished') {
-      return { status: 'unpublished' };
-    }
     return { status: 'invalid' };
   } catch (error) {
+    const errorCode =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? (error as { code?: unknown }).code
+        : undefined;
+    if (errorCode === 'permission-denied') {
+      return { status: 'unavailable' };
+    }
     return {
       status: 'error',
-      message: error instanceof Error ? error.message : 'Unable to load deal details.',
+      message: 'Unable to load deal details.',
     };
   }
 }

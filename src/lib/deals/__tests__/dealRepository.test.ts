@@ -154,10 +154,11 @@ describe('fetchPublishedDealById', () => {
     expect(getDealById).not.toHaveBeenCalled();
   });
 
-  it('returns not_found, unpublished, expired, and found states accurately', async () => {
+  it('returns not_found, unavailable, expired, and found states accurately', async () => {
     const map = new Map<string, RawDealSnapshot>([
       ['missing-id', { id: 'missing-id', exists: false, data: null, cursor: null }],
       ['unpub-id', makeSnap('unpub-id', makeDoc({ status: 'UNPUBLISHED' }))],
+      ['exp-status-id', makeSnap('exp-status-id', makeDoc({ status: 'EXPIRED' }))],
       ['exp-id', makeSnap('exp-id', makeDoc({ expiresAt: '2026-12-08T10:00:00.000Z' }))],
       ['ok-id', makeSnap('ok-id', makeDoc({ affiliateUrl: null }))],
     ]);
@@ -169,7 +170,8 @@ describe('fetchPublishedDealById', () => {
     };
 
     expect(await fetchPublishedDealById('missing-id', adapter, NOW)).toEqual({ status: 'not_found' });
-    expect(await fetchPublishedDealById('unpub-id', adapter, NOW)).toEqual({ status: 'unpublished' });
+    expect(await fetchPublishedDealById('unpub-id', adapter, NOW)).toEqual({ status: 'unavailable' });
+    expect(await fetchPublishedDealById('exp-status-id', adapter, NOW)).toEqual({ status: 'unavailable' });
     expect(await fetchPublishedDealById('exp-id', adapter, NOW)).toEqual({ status: 'expired' });
 
     const found = await fetchPublishedDealById('ok-id', adapter, NOW);
@@ -181,18 +183,36 @@ describe('fetchPublishedDealById', () => {
     }
   });
 
-  it('returns error state when Firestore getDoc throws', async () => {
+  it('maps Firestore permission-denied to unavailable without exposing details', async () => {
     const adapter: DealFirestoreAdapter = {
       isConfigured: () => true,
       queryPublishedDeals: vi.fn(),
       getDealById: async () => {
-        throw new Error('Permission denied');
+        throw Object.assign(new Error('Missing or insufficient permissions.'), {
+          code: 'permission-denied',
+        });
+      },
+    };
+
+    expect(await fetchPublishedDealById('unpub-or-exp-id', adapter, NOW)).toEqual({
+      status: 'unavailable',
+    });
+  });
+
+  it('returns sanitized error state when Firestore getDoc throws a network/unavailable error', async () => {
+    const adapter: DealFirestoreAdapter = {
+      isConfigured: () => true,
+      queryPublishedDeals: vi.fn(),
+      getDealById: async () => {
+        throw Object.assign(new Error('Failed to get document because the client is offline.'), {
+          code: 'unavailable',
+        });
       },
     };
 
     expect(await fetchPublishedDealById('ok-id', adapter, NOW)).toEqual({
       status: 'error',
-      message: 'Permission denied',
+      message: 'Unable to load deal details.',
     });
   });
 });

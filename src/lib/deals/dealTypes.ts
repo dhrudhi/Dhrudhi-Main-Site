@@ -116,5 +116,5 @@ export type PublishedDealsPageResult =
 
 export type PublishedDealByIdResult =
   | { status: 'found'; deal: PublicDeal }
-  | { status: 'not_found' | 'unpublished' | 'expired' | 'invalid' }
+  | { status: 'not_found' | 'unavailable' | 'expired' | 'invalid' }
   | { status: 'not_configured' | 'error'; message: string };

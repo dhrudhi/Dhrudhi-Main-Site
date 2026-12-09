@@ -3,11 +3,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Public read-only access to published deal documents only.
-    // Visitors can only get/query documents whose status == "PUBLISHED".
+    // Nonexistent documents return an empty snapshot (resource == null) so the
+    // app can distinguish not_found from unavailable/permission-denied without
+    // exposing UNPUBLISHED or EXPIRED-status documents.
     // Expiry timestamp filtering (expiresAt) is enforced in the app validation layer
     // and by collector tombstones (UNPUBLISHED / EXPIRED).
     match /publishedDeals/{dealId} {
-      allow get: if resource != null && resource.data.status == "PUBLISHED";
+      allow get: if resource == null || resource.data.status == "PUBLISHED";
       allow list: if resource.data.status == "PUBLISHED";
       allow create, update, delete: if false;
     }

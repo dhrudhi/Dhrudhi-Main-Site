@@ -99,6 +99,12 @@ describe('Firestore security rules (publishedDeals)', () => {
     expect(snap.data()?.status).toBe('PUBLISHED');
   });
 
+  it('1b. allows anonymous get of a nonexistent deal ID and returns exists() === false', async () => {
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    const snap = await assertSucceeds(getDoc(doc(anonDb, 'publishedDeals', 'nonexistent-deal-id')));
+    expect(snap.exists()).toBe(false);
+  });
+
   it('2. denies anonymous read of an UNPUBLISHED deal', async () => {
     const anonDb = testEnv.unauthenticatedContext().firestore();
     await assertFails(getDoc(doc(anonDb, 'publishedDeals', 'deal-unpub-1')));
