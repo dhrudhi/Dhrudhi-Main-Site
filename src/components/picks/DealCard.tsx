@@ -95,7 +95,11 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
   return (
     <article className="picks-card group h-full flex flex-col overflow-hidden">
       {/* Product image or neutral placeholder */}
-      <div className="relative h-[116px] w-full bg-[#f8f4eb] border-b border-[#e8e2d3] overflow-hidden flex items-center justify-center">
+      <div
+        className={`relative h-[116px] w-full overflow-hidden flex items-center justify-center ${
+          showImage && deal.imageUrl ? 'bg-white' : 'bg-[#f8f4eb] border-b border-[#e8e2d3]'
+        }`}
+      >
         {showImage && deal.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -106,7 +110,7 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
             loading="lazy"
             decoding="async"
             onError={() => setImageFailed(true)}
-            className="w-full h-full object-contain p-2.5 transition-transform duration-300 group-hover:scale-[1.03]"
+            className="w-full h-full object-contain p-1.5 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
           <div className="flex flex-col items-center justify-center gap-1 text-[#5a5b56] p-2 text-center">
