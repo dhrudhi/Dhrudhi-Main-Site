@@ -3,6 +3,14 @@
 Run one prompt per session: `/clear`, then `/stage <id>`. The agent plans first and waits for your "go".
 W = website repo. C = collector repo. M = steps you do yourself.
 
+## Defaults for every stage (so the agent doesn't ask)
+- Collector stages (C*): the collector repo is `..\telegram_deal_collecor`. Branch from `main` with
+  `git switch -c <branch> main`. Uncommitted edits carry over: leave them, never stash or discard,
+  and stage only the files the stage changed. Never touch untracked `data/`.
+- Stage prompts that need a decision get the safe default stated here, not a question.
+- Never run `scripts/live_backup.ps1` or touch the live DB: those are M steps.
+- Website stages stay on `picks-design`, collector stages on their own branch. No push, no PR.
+
 ## W1: replace placeholders (website)
 ```
 Replace the [TODO] placeholders in /about, /contact, /privacy and /terms with:
