@@ -131,6 +131,16 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
             {Math.round(deal.discountPercent as number)}% OFF
           </span>
         )}
+
+        {/* Store stamp beside the product image: official logo file, or plain text when none exists */}
+        {deal.marketplace && (
+          <span
+            data-testid="deal-store-stamp"
+            className="absolute top-2 right-2 h-6 px-2 inline-flex items-center rounded-md bg-white/95 border border-[#efe6cf] shadow-xs"
+          >
+            <MarketplaceBadge marketplace={deal.marketplace} variant="card" isPreview={isPreview} />
+          </span>
+        )}
       </div>
 
       {/* Card body */}
@@ -169,8 +179,8 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
           </h3>
         </div>
 
-        {/* Price hierarchy + marketplace logo at right */}
-        {(formattedPrice || formattedMrp || deal.marketplace) && (
+        {/* Price hierarchy (store logo now sits on the image) */}
+        {(formattedPrice || formattedMrp) && (
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               {formattedPrice && (
@@ -190,13 +200,6 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
                 </span>
               )}
             </div>
-            <MarketplaceBadge
-              marketplace={deal.marketplace}
-              variant="card"
-              isPreview={isPreview}
-              hideTextFallback={canClaimDirectly}
-              className="shrink-0"
-            />
           </div>
         )}
 

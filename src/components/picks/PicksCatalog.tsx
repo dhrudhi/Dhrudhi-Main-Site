@@ -495,61 +495,114 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
       </section>
 
       {/* Category filter strip (replaces the static trust strip) */}
-      <section aria-label="Browse by category" className="picks-container -mt-6 relative z-20">
+      <section aria-label="Browse by category and store" className="picks-container -mt-6 relative z-20">
         <div
           data-landmark="trust-strip"
-          className="rounded-2xl border border-[#e9ddc3] shadow-xs px-3 py-2.5"
+          className="rounded-2xl border border-[#e9ddc3] shadow-xs overflow-hidden"
           style={{ background: 'linear-gradient(180deg, #fcfaf3 0%, #f5efe0 100%)' }}
         >
-          <ul className="flex flex-wrap items-stretch justify-center gap-1.5">
-            <li className="shrink-0">
-              <StripButton
-                icon={LayoutGrid}
-                label="All Picks"
-                active={!categoryFilter && !featuredOnly && !offersOnly}
-                onClick={() => {
-                  setCategoryFilter('');
-                  setFeaturedOnly(false);
-                  setOffersOnly(false);
-                }}
-              />
-            </li>
-            {categoryOptions.map((cat) => {
-              const icon = GROUP_ICONS[cat];
-              const active = categoryFilter === cat;
-              return (
-                <li key={cat} className="shrink-0">
-                  <StripButton
-                    icon={icon}
-                    label={cat}
-                    active={active}
-                    onClick={() => {
-                      setFeaturedOnly(false);
-                      setCategoryFilter(active ? '' : cat);
-                    }}
-                  />
-                </li>
-              );
-            })}
-            <li className="shrink-0">
-              <StripButton
-                icon={BadgePercent}
-                label="Coupons & Offers"
-                active={offersOnly}
-                onClick={() => setOffersOnly((prev) => !prev)}
-              />
-            </li>
-            {hasFeaturedDeals && (
+          {/* Category tabs: wrap onto rows, never scroll sideways */}
+          <div className="px-3 py-2.5">
+            <ul className="flex flex-wrap items-stretch justify-center gap-1.5">
               <li className="shrink-0">
                 <StripButton
-                  icon={Sparkles}
-                  label="Editorial Favorites"
-                  active={featuredOnly}
-                  onClick={() => setFeaturedOnly((prev) => !prev)}
+                  icon={LayoutGrid}
+                  label="All Picks"
+                  active={!categoryFilter && !featuredOnly && !offersOnly}
+                  onClick={() => {
+                    setCategoryFilter('');
+                    setFeaturedOnly(false);
+                    setOffersOnly(false);
+                  }}
                 />
               </li>
-            )}
-          </ul>
+              {categoryOptions.map((cat) => {
+                const icon = GROUP_ICONS[cat];
+                const active = categoryFilter === cat;
+                return (
+                  <li key={cat} className="shrink-0">
+                    <StripButton
+                      icon={icon}
+                      label={cat}
+                      active={active}
+                      onClick={() => {
+                        setFeaturedOnly(false);
+                        setCategoryFilter(active ? '' : cat);
+                      }}
+                    />
+                  </li>
+                );
+              })}
+              <li className="shrink-0">
+                <StripButton
+                  icon={BadgePercent}
+                  label="Coupons & Offers"
+                  active={offersOnly}
+                  onClick={() => setOffersOnly((prev) => !prev)}
+                />
+              </li>
+              {hasFeaturedDeals && (
+                <li className="shrink-0">
+                  <StripButton
+                    icon={Sparkles}
+                    label="Editorial Favorites"
+                    active={featuredOnly}
+                    onClick={() => setFeaturedOnly((prev) => !prev)}
+                  />
+                </li>
+              )}
+            </ul>
+          </div>
+
+          {/* Store filter: official logo files, plain text where no file exists (Amazon) */}
+          <div
+            role="group"
+            aria-label="Filter by store"
+            data-landmark="store-strip"
+            className="border-t border-[#e9ddc3] px-3 py-2.5 flex flex-wrap items-center gap-2 min-w-0"
+          >
+            <span className="text-xs font-medium text-[#5a5b56] mr-1">Filter by store:</span>
+            <button
+              type="button"
+              aria-pressed={!marketplaceFilter}
+              onClick={() => setMarketplaceFilter('')}
+              className={`h-9 px-3.5 inline-flex items-center rounded-xl border text-xs font-semibold transition-colors ${
+                !marketplaceFilter
+                  ? 'bg-[#f7f0dc] border-[#b29c62] text-[#191917]'
+                  : 'bg-white/70 border-[#efe6cf] text-[#3a3b37] hover:bg-white hover:border-[#d4b872]'
+              }`}
+            >
+              All Stores
+            </button>
+            {FEATURED_STORES.map((store) => {
+              const active = marketplaceFilter === store;
+              return (
+                <button
+                  key={store}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={`Show ${store} deals`}
+                  onClick={() => setMarketplaceFilter(active ? '' : store)}
+                  className={`h-9 px-3 inline-flex items-center justify-center rounded-xl border transition-colors ${
+                    active
+                      ? 'bg-[#f7f0dc] border-[#b29c62]'
+                      : 'bg-white/70 border-[#efe6cf] hover:bg-white hover:border-[#d4b872]'
+                  }`}
+                >
+                  <MarketplaceBadge marketplace={store} variant="strip" isPreview={isPreviewMode} />
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              data-testid="store-view-all"
+              onClick={clearFilters}
+              disabled={!hasActiveFilters}
+              className="ml-auto h-9 px-3.5 inline-flex items-center rounded-xl border border-[#e9ddc3] bg-white/60 text-xs font-semibold text-[#3a3b37] hover:bg-white disabled:opacity-50 disabled:cursor-default transition-colors"
+            >
+              Clear Filters
+            </button>
+          </div>
         </div>
       </section>
 
@@ -777,57 +830,6 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
             )}
           </div>
         )}
-      </section>
-
-      {/* Bottom Store Strip */}
-      <section
-        aria-label="Shop by marketplace"
-        data-landmark="store-strip"
-        className="w-full border-t border-[#e9ddc3]/80 bg-[#fdfaf1]"
-      >
-        <div className="picks-container py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0">
-          <span className="font-bold text-sm text-[#191917] tracking-tight shrink-0">
-            Shop by marketplace
-          </span>
-
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 py-1">
-            {FEATURED_STORES.map((store) => {
-              const active = marketplaceFilter === store;
-              return (
-                <button
-                  key={store}
-                  type="button"
-                  onClick={() => {
-                    setMarketplaceFilter(active ? '' : store);
-                    document.getElementById('picks-grid')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={`shrink-0 min-w-[104px] h-11 px-3 inline-flex items-center justify-center rounded-xl border transition-colors ${
-                    active ? 'bg-[#f7f0dc] border-[#d4b872]' : 'bg-white/70 border-[#efe6cf] hover:bg-white hover:border-[#d4b872]'
-                  }`}
-                >
-                  <MarketplaceBadge
-                    marketplace={store}
-                    variant="strip"
-                    isPreview={isPreviewMode}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            data-testid="store-view-all"
-            onClick={() => {
-              clearFilters();
-              document.getElementById('picks-grid')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#d4b872] bg-[#f7f0dc] hover:bg-[#f1e5c4] text-[#191917] text-xs font-semibold transition-colors"
-          >
-            <span>View all stores</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
       </section>
 
       {/* Affiliate Disclosure Note */}

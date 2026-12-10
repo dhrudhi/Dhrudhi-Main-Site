@@ -139,8 +139,8 @@ export default function MarketplaceBadge({
 
   const heightClass =
     variant === 'strip'
-      ? 'h-[26px] w-auto max-w-[112px]'
-      : 'h-[22px] w-auto max-w-[100px]';
+      ? 'h-[20px] w-auto max-w-[96px]'
+      : 'h-[18px] w-auto max-w-[88px]';
 
   return (
     <span className={`inline-flex items-center ${className}`}>
