@@ -32,6 +32,12 @@ function ChannelIcon({ id, className }: { id: DealChannel['id']; className?: str
   );
 }
 
+// Brand-coloured join buttons (white text keeps WCAG AA contrast on both).
+const CHANNEL_BUTTON_CLASS: Record<DealChannel['id'], string> = {
+  whatsapp: 'bg-[#15803d] hover:bg-[#166534] border-[#166534]',
+  telegram: 'bg-[#2481cc] hover:bg-[#1c6aa8] border-[#1c6aa8]',
+};
+
 function DealAlertsBand({ channels }: { channels: DealChannel[] }) {
   if (channels.length === 0) return null;
   return (
@@ -58,8 +64,7 @@ function DealAlertsBand({ channels }: { channels: DealChannel[] }) {
               target="_blank"
               rel="noopener noreferrer"
               data-channel={channel.id}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#b29c62] text-[#191917] text-sm font-semibold shadow-xs transition-transform hover:-translate-y-0.5"
-              style={{ background: 'linear-gradient(135deg, #f5dc88 0%, #e4c26b 100%)' }}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full border text-white text-sm font-semibold shadow-xs transition-all hover:-translate-y-0.5 ${CHANNEL_BUTTON_CLASS[channel.id]}`}
             >
               <ChannelIcon id={channel.id} className="w-4 h-4" />
               <span>Join on {channel.name}</span>
@@ -149,12 +154,9 @@ export default function PicksShell({ children }: PicksShellProps) {
                   rel="noopener noreferrer"
                   aria-label={`Join our deal alerts on ${headerChannel.name}`}
                   data-channel={headerChannel.id}
-                  className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full border border-[#b29c62] text-[#191917] text-xs font-semibold shadow-xs transition-transform hover:-translate-y-0.5"
-                  style={{
-                    background: 'linear-gradient(135deg, #f5dc88 0%, #e4c26b 100%)',
-                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full border text-white text-xs font-semibold shadow-xs transition-all hover:-translate-y-0.5 ${CHANNEL_BUTTON_CLASS[headerChannel.id]}`}
                 >
-                  <ChannelIcon id={headerChannel.id} className="w-3.5 h-3.5 text-[#191917]" />
+                  <ChannelIcon id={headerChannel.id} className="w-3.5 h-3.5" />
                   <span>Join</span>
                   <span className="hidden sm:inline">deal alerts</span>
                 </a>
