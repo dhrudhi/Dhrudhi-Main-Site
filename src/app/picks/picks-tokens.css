@@ -327,6 +327,43 @@ body:has(.picks-theme) {
   transition: transform 0ms, opacity 0ms;
 }
 
+/* CTA shimmer: light sweep left to right while the card is hovered or focused */
+.picks-cta-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.picks-cta-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.picks-card:hover .picks-cta-shimmer::after,
+.picks-card:focus-within .picks-cta-shimmer::after {
+  animation: picks-cta-sweep 900ms ease-out 1;
+}
+
+@keyframes picks-cta-sweep {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(320%) skewX(-18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picks-cta-shimmer::after { animation: none !important; display: none; }
+}
+
 /* Wordmark: D and d collide, swap places, bob up and down, settle home; 8s loop */
 .picks-wordmark {
   --picks-dd: 2.6em;
