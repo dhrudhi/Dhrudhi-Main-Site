@@ -2,7 +2,8 @@
 
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Leaf, Zap, Star } from 'lucide-react';
+import { Leaf, Zap, MessageCircle, Send } from 'lucide-react';
+import { getDealChannels, type DealChannel } from '@/lib/deals/dealChannels';
 import { formatCheckedTimestamp } from '@/lib/deals/dealFormatters';
 import { isAmazonTagRendered } from './MarketplaceBadge';
 import PicksWordmark from './PicksWordmark';
@@ -23,12 +24,51 @@ export function usePicksSummary(): PicksSummaryContextValue | null {
   return useContext(PicksSummaryContext);
 }
 
-export function getConfiguredChannelUrl(): string | null {
-  const tg = process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL?.trim();
-  const wa = process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL?.trim();
-  if (tg) return tg;
-  if (wa) return wa;
-  return null;
+function ChannelIcon({ id, className }: { id: DealChannel['id']; className?: string }) {
+  return id === 'telegram' ? (
+    <Send className={className} aria-hidden="true" />
+  ) : (
+    <MessageCircle className={className} aria-hidden="true" />
+  );
+}
+
+function DealAlertsBand({ channels }: { channels: DealChannel[] }) {
+  if (channels.length === 0) return null;
+  return (
+    <section
+      id="deal-alerts"
+      data-landmark="deal-alerts"
+      aria-labelledby="deal-alerts-heading"
+      className="border-t border-[#e9ddc3] bg-[#f5f1e6]"
+    >
+      <div className="picks-container py-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="space-y-1.5 max-w-xl">
+          <h2 id="deal-alerts-heading" className="picks-serif text-xl font-bold text-[#191917]">
+            Join our deal alerts
+          </h2>
+          <p className="text-sm text-[#5a5b56]">
+            Get the same hand-checked deals from this page on your phone. Every post links back here, so you can see when we last checked the price.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3 shrink-0">
+          {channels.map(channel => (
+            <a
+              key={channel.id}
+              href={channel.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-channel={channel.id}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#b29c62] text-[#191917] text-sm font-semibold shadow-xs transition-transform hover:-translate-y-0.5"
+              style={{ background: 'linear-gradient(135deg, #f5dc88 0%, #e4c26b 100%)' }}
+            >
+              <ChannelIcon id={channel.id} className="w-4 h-4" />
+              <span>Join on {channel.name}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 interface PicksShellProps {
@@ -41,7 +81,8 @@ export default function PicksShell({ children }: PicksShellProps) {
     lastUpdatedAt: null,
   });
 
-  const channelUrl = getConfiguredChannelUrl();
+  const channels = getDealChannels();
+  const headerChannel = channels[0] ?? null;
   const isPreviewMode = process.env.NEXT_PUBLIC_PICKS_PREVIEW === '1';
   const showAmazonTrademark = isAmazonTagRendered(isPreviewMode);
   const lastUpdatedText = useMemo(
@@ -101,18 +142,21 @@ export default function PicksShell({ children }: PicksShellProps) {
                 <span>Latest Deals</span>
               </Link>
 
-              {channelUrl && (
+              {headerChannel && (
                 <a
-                  href={channelUrl}
+                  href={headerChannel.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#b29c62] text-[#191917] text-xs font-semibold shadow-xs transition-transform hover:-translate-y-0.5"
+                  aria-label={`Join our deal alerts on ${headerChannel.name}`}
+                  data-channel={headerChannel.id}
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full border border-[#b29c62] text-[#191917] text-xs font-semibold shadow-xs transition-transform hover:-translate-y-0.5"
                   style={{
                     background: 'linear-gradient(135deg, #f5dc88 0%, #e4c26b 100%)',
                   }}
                 >
-                  <Star className="w-3.5 h-3.5 text-[#191917]" aria-hidden="true" />
-                  <span>Join our channel</span>
+                  <ChannelIcon id={headerChannel.id} className="w-3.5 h-3.5 text-[#191917]" />
+                  <span>Join</span>
+                  <span className="hidden sm:inline">deal alerts</span>
                 </a>
               )}
             </nav>
@@ -122,6 +166,8 @@ export default function PicksShell({ children }: PicksShellProps) {
         <main id="main-content" className="flex-1 min-w-0 w-full">
           {children}
         </main>
+
+        <DealAlertsBand channels={channels} />
 
         <footer className="border-t border-[#e9ddc3] bg-[#fdfaf1] text-[#5a5b56]">
           <div className="picks-container py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
