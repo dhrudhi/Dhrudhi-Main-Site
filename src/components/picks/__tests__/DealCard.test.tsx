@@ -62,7 +62,7 @@ describe('DealCard', () => {
 
     expect(screen.getByText('Bose')).toBeInTheDocument();
     expect(screen.getByText('Bose QuietComfort Wireless Headphones')).toBeInTheDocument();
-    expect(screen.getByText('Amazon')).toBeInTheDocument();
+    expect(screen.getByText('Claim Deal on Amazon')).toBeInTheDocument();
     expect(screen.getByText('33% OFF')).toBeInTheDocument();
     expect(screen.getByText(/18,490/)).toBeInTheDocument();
     expect(screen.getByText(/29,990/)).toBeInTheDocument();
@@ -70,11 +70,17 @@ describe('DealCard', () => {
     expect(screen.getByText('10% instant discount on ICICI Credit Cards')).toBeInTheDocument();
     expect(screen.getByText(/Checked /)).toBeInTheDocument();
 
-    // The title links to the detail page by Firestore document id.
+    // The whole card is the affiliate link (stretched title link); Details is a sibling link to the detail page.
+    const affiliate = screen.getByRole('link', { name: /Claim Deal on Amazon: Bose QuietComfort/ });
+    expect(affiliate).toHaveAttribute('href', expect.stringContaining('amazon.in'));
+    expect(affiliate).toHaveAttribute('target', '_blank');
+    expect(affiliate).toHaveAttribute('rel', 'noopener noreferrer sponsored');
+    expect(affiliate.querySelector('a, button')).toBeNull();
     expect(screen.getByRole('link', { name: /View Deal: Bose QuietComfort/ })).toHaveAttribute(
       'href',
       expect.stringContaining('/picks/deal/?id='),
     );
+    expect(document.querySelectorAll('a a, a button, button a')).toHaveLength(0);
 
     const img = screen.getByRole('img', { name: 'Bose QuietComfort' });
     expect(img).toHaveAttribute('src', 'https://storage.googleapis.com/demo-bucket/deal-images/ab/bose.webp');
@@ -132,7 +138,12 @@ describe('DealCard', () => {
     expect(screen.queryByText(/OFF/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Coupon:/)).not.toBeInTheDocument();
     expect(screen.queryByText(/₹/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /View Deal/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Claim Deal on Amazon/i })).toBeInTheDocument();
+  });
+
+  it('4b. falls back to "Claim Deal" when the marketplace is missing', () => {
+    render(<DealCard deal={makeDeal({ marketplace: null })} />);
+    expect(screen.getByTestId('deal-cta')).toHaveTextContent(/^Claim Deal$/);
   });
 
   it('5. formats expiry > 7 days away as "Ends DD MMM YYYY"', () => {

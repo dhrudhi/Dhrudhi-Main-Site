@@ -4,14 +4,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   ArrowRight,
-  Backpack,
   BadgePercent,
   Baby,
   CookingPot,
   Footprints,
   Headphones,
   Info,
-  Laptop,
   LayoutGrid,
   Loader2,
   RefreshCw,
@@ -19,10 +17,10 @@ import {
   Shirt,
   ShoppingBag,
   Sparkles,
-  Watch,
   type LucideIcon,
 } from 'lucide-react';
 import { DEFAULT_DEALS_PAGE_SIZE, type DealFirestoreAdapter } from '@/lib/deals/dealRepository';
+import { DEAL_GROUPS, groupForCategory, type DealGroup } from '@/lib/deals/dealGroups';
 import { loadDealsBatch, mergeDealsWithoutDuplicates } from '@/lib/deals/dealPagination';
 import DealCard, { type DealCardDeal } from './DealCard';
 import MarketplaceBadge from './MarketplaceBadge';
@@ -35,18 +33,14 @@ interface PicksCatalogProps {
   previewDeals?: DealCardDeal[];
 }
 
-// Categories the collector assigns, shown even before a deal exists so visitors can see what is covered.
-const CATEGORY_STRIP: ReadonlyArray<{ name: string; icon: LucideIcon }> = [
-  { name: 'Electronics & Audio', icon: Headphones },
-  { name: 'Computers & Storage', icon: Laptop },
-  { name: 'Smartwatches & Wearables', icon: Watch },
-  { name: 'Apparel & Fashion', icon: Shirt },
-  { name: 'Footwear', icon: Footprints },
-  { name: 'Bags & Luggage', icon: Backpack },
-  { name: 'Beauty & Personal Care', icon: Sparkles },
-  { name: 'Home & Kitchen', icon: CookingPot },
-  { name: 'Kids', icon: Baby },
-];
+const GROUP_ICONS: Record<DealGroup, LucideIcon> = {
+  Electronics: Headphones,
+  Fashion: Shirt,
+  Footwear: Footprints,
+  'Home & Kitchen': CookingPot,
+  Kids: Baby,
+  More: ShoppingBag,
+};
 
 const FEATURED_STORES = ['Amazon', 'Flipkart', 'Myntra', 'AJIO', 'FirstCry', 'Croma'] as const;
 
@@ -211,20 +205,12 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
   }, []);
 
   const [knownMarketplaces, setKnownMarketplaces] = useState<string[]>([]);
-  const [knownCategories, setKnownCategories] = useState<string[]>([]);
 
   const recordFacetOptions = useCallback((loaded: DealCardDeal[]) => {
     setKnownMarketplaces((prev) => {
       const set = new Set(prev);
       for (const d of loaded) {
         if (d.marketplace) set.add(d.marketplace);
-      }
-      return Array.from(set).sort((a, b) => a.localeCompare(b));
-    });
-    setKnownCategories((prev) => {
-      const set = new Set(prev);
-      for (const d of loaded) {
-        if (d.category) set.add(d.category);
       }
       return Array.from(set).sort((a, b) => a.localeCompare(b));
     });
@@ -253,7 +239,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
       }
       const filtered = previewDeals.filter((d) => {
         if (marketplaceFilter && d.marketplace !== marketplaceFilter) return false;
-        if (categoryFilter && d.category !== categoryFilter) return false;
+        if (categoryFilter && groupForCategory(d.category) !== categoryFilter) return false;
         return true;
       });
       setDeals(filtered);
@@ -272,7 +258,6 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
       {
         pageSize: DEFAULT_DEALS_PAGE_SIZE,
         marketplace: marketplaceFilter || undefined,
-        category: categoryFilter || undefined,
       },
       adapter,
     );
@@ -291,7 +276,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
     setHasMore(res.hasMore);
     recordFacetOptions(res.deals);
     setStatus('ready');
-  }, [marketplaceFilter, categoryFilter, recordFacetOptions, adapter, previewDeals]);
+  }, [marketplaceFilter, recordFacetOptions, adapter, previewDeals, categoryFilter]);
 
   useEffect(() => {
     void fetchInitial();
@@ -326,7 +311,6 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
         pageSize: DEFAULT_DEALS_PAGE_SIZE,
         cursor: nextCursor,
         marketplace: marketplaceFilter || undefined,
-        category: categoryFilter || undefined,
       },
       adapter,
     );
@@ -359,14 +343,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [knownMarketplaces, marketplaceFilter]);
 
-  // Fixed collector categories first (stable order), then any other category seen in loaded deals.
-  const categoryOptions = useMemo(() => {
-    const fixed = CATEGORY_STRIP.map((c) => c.name);
-    const extras = new Set(knownCategories);
-    if (categoryFilter) extras.add(categoryFilter);
-    for (const name of fixed) extras.delete(name);
-    return [...fixed, ...Array.from(extras).sort((x, y) => x.localeCompare(y))];
-  }, [knownCategories, categoryFilter]);
+  const categoryOptions: readonly DealGroup[] = DEAL_GROUPS;
 
   const hasFeaturedDeals = useMemo(
     () => deals.some((d) => Boolean(d.featured)),
@@ -376,11 +353,12 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
   const visibleDeals = useMemo(
     () =>
       deals.filter((d) => {
+        if (categoryFilter && groupForCategory(d.category) !== categoryFilter) return false;
         if (featuredOnly && !d.featured) return false;
         if (offersOnly && !d.couponCode && !d.bankOfferText) return false;
         return true;
       }),
-    [deals, featuredOnly, offersOnly],
+    [deals, featuredOnly, offersOnly, categoryFilter],
   );
 
   return (
@@ -496,16 +474,16 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
           </div>
 
           <div className="md:col-span-6 flex justify-center md:justify-end min-w-0">
-            <div ref={heroParallaxRef} className="relative w-full max-w-[40rem] lg:w-[125%] lg:max-w-none lg:-mr-[8%] shrink-0">
+            <div ref={heroParallaxRef} className="relative w-full max-w-[40rem] lg:w-[125%] lg:max-w-[785px] lg:-mr-[8%] shrink-0">
               <div className="picks-hero-float picks-hero-sweep relative overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/picks/hero-crop-960.webp"
-                  srcSet="/picks/hero-crop-640.webp 640w, /picks/hero-crop-960.webp 960w, /picks/hero-crop-1320.webp 1320w"
-                  sizes="(max-width: 767px) 92vw, 40rem"
+                  src="/picks/hero-native-785.webp"
+                  srcSet="/picks/hero-native-560.webp 560w, /picks/hero-native-785.webp 785w"
+                  sizes="(max-width: 767px) 92vw, 785px"
                   alt="Curated products including a laptop, wireless headphones, smartwatch, handbag, sunglasses, camera, and espresso maker displayed on marble and gold-rimmed pedestals"
-                  width={920}
-                  height={615}
+                  width={785}
+                  height={525}
                   fetchPriority="high"
                   decoding="async"
                   className="picks-hero-mask w-full h-auto object-contain mix-blend-multiply"
@@ -517,61 +495,114 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
       </section>
 
       {/* Category filter strip (replaces the static trust strip) */}
-      <section aria-label="Browse by category" className="picks-container -mt-6 relative z-20">
+      <section aria-label="Browse by category and store" className="picks-container -mt-6 relative z-20">
         <div
           data-landmark="trust-strip"
-          className="rounded-2xl border border-[#e9ddc3] shadow-xs px-3 py-2.5"
+          className="rounded-2xl border border-[#e9ddc3] shadow-xs overflow-hidden"
           style={{ background: 'linear-gradient(180deg, #fcfaf3 0%, #f5efe0 100%)' }}
         >
-          <ul className="flex items-stretch gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:thin]">
-            <li className="shrink-0">
-              <StripButton
-                icon={LayoutGrid}
-                label="All Picks"
-                active={!categoryFilter && !featuredOnly && !offersOnly}
-                onClick={() => {
-                  setCategoryFilter('');
-                  setFeaturedOnly(false);
-                  setOffersOnly(false);
-                }}
-              />
-            </li>
-            {categoryOptions.map((cat) => {
-              const icon = CATEGORY_STRIP.find((c) => c.name === cat)?.icon ?? ShoppingBag;
-              const active = categoryFilter === cat;
-              return (
-                <li key={cat} className="shrink-0">
-                  <StripButton
-                    icon={icon}
-                    label={cat}
-                    active={active}
-                    onClick={() => {
-                      setFeaturedOnly(false);
-                      setCategoryFilter(active ? '' : cat);
-                    }}
-                  />
-                </li>
-              );
-            })}
-            <li className="shrink-0">
-              <StripButton
-                icon={BadgePercent}
-                label="Coupons & bank offers"
-                active={offersOnly}
-                onClick={() => setOffersOnly((prev) => !prev)}
-              />
-            </li>
-            {hasFeaturedDeals && (
+          {/* Category tabs: wrap onto rows, never scroll sideways */}
+          <div className="px-3 py-2.5">
+            <ul className="flex flex-wrap items-stretch justify-center gap-1.5">
               <li className="shrink-0">
                 <StripButton
-                  icon={Sparkles}
-                  label="Editorial Favorites"
-                  active={featuredOnly}
-                  onClick={() => setFeaturedOnly((prev) => !prev)}
+                  icon={LayoutGrid}
+                  label="All Picks"
+                  active={!categoryFilter && !featuredOnly && !offersOnly}
+                  onClick={() => {
+                    setCategoryFilter('');
+                    setFeaturedOnly(false);
+                    setOffersOnly(false);
+                  }}
                 />
               </li>
-            )}
-          </ul>
+              {categoryOptions.map((cat) => {
+                const icon = GROUP_ICONS[cat];
+                const active = categoryFilter === cat;
+                return (
+                  <li key={cat} className="shrink-0">
+                    <StripButton
+                      icon={icon}
+                      label={cat}
+                      active={active}
+                      onClick={() => {
+                        setFeaturedOnly(false);
+                        setCategoryFilter(active ? '' : cat);
+                      }}
+                    />
+                  </li>
+                );
+              })}
+              <li className="shrink-0">
+                <StripButton
+                  icon={BadgePercent}
+                  label="Coupons & Offers"
+                  active={offersOnly}
+                  onClick={() => setOffersOnly((prev) => !prev)}
+                />
+              </li>
+              {hasFeaturedDeals && (
+                <li className="shrink-0">
+                  <StripButton
+                    icon={Sparkles}
+                    label="Editorial Favorites"
+                    active={featuredOnly}
+                    onClick={() => setFeaturedOnly((prev) => !prev)}
+                  />
+                </li>
+              )}
+            </ul>
+          </div>
+
+          {/* Store filter: official logo files, plain text where no file exists (Amazon) */}
+          <div
+            role="group"
+            aria-label="Filter by store"
+            data-landmark="store-strip"
+            className="border-t border-[#e9ddc3] px-3 py-2.5 flex flex-wrap items-center gap-2 min-w-0"
+          >
+            <span className="text-xs font-medium text-[#5a5b56] mr-1">Filter by store:</span>
+            <button
+              type="button"
+              aria-pressed={!marketplaceFilter}
+              onClick={() => setMarketplaceFilter('')}
+              className={`h-9 px-3.5 inline-flex items-center rounded-xl border text-xs font-semibold transition-colors ${
+                !marketplaceFilter
+                  ? 'bg-[#f7f0dc] border-[#b29c62] text-[#191917]'
+                  : 'bg-white/70 border-[#efe6cf] text-[#3a3b37] hover:bg-white hover:border-[#d4b872]'
+              }`}
+            >
+              All Stores
+            </button>
+            {FEATURED_STORES.map((store) => {
+              const active = marketplaceFilter === store;
+              return (
+                <button
+                  key={store}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={`Show ${store} deals`}
+                  onClick={() => setMarketplaceFilter(active ? '' : store)}
+                  className={`h-9 px-3 inline-flex items-center justify-center rounded-xl border transition-colors ${
+                    active
+                      ? 'bg-[#f7f0dc] border-[#b29c62]'
+                      : 'bg-white/70 border-[#efe6cf] hover:bg-white hover:border-[#d4b872]'
+                  }`}
+                >
+                  <MarketplaceBadge marketplace={store} variant="strip" isPreview={isPreviewMode} />
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              data-testid="store-view-all"
+              onClick={clearFilters}
+              disabled={!hasActiveFilters}
+              className="ml-auto h-9 px-3.5 inline-flex items-center rounded-xl border border-[#e9ddc3] bg-white/60 text-xs font-semibold text-[#3a3b37] hover:bg-white disabled:opacity-50 disabled:cursor-default transition-colors"
+            >
+              Clear Filters
+            </button>
+          </div>
         </div>
       </section>
 
@@ -799,57 +830,6 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
             )}
           </div>
         )}
-      </section>
-
-      {/* Bottom Store Strip */}
-      <section
-        aria-label="Shop by marketplace"
-        data-landmark="store-strip"
-        className="w-full border-t border-[#e9ddc3]/80 bg-[#fdfaf1]"
-      >
-        <div className="picks-container py-3 md:h-[58px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
-          <span className="font-bold text-sm text-[#191917] tracking-tight shrink-0">
-            Shop by marketplace
-          </span>
-
-          <div className="flex items-center gap-3 md:gap-4 overflow-x-auto md:overflow-visible max-w-[calc(100vw-2rem)] md:max-w-none py-1">
-            {FEATURED_STORES.map((store) => {
-              const active = marketplaceFilter === store;
-              return (
-                <button
-                  key={store}
-                  type="button"
-                  onClick={() => {
-                    setMarketplaceFilter(active ? '' : store);
-                    document.getElementById('picks-grid')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={`shrink-0 px-1.5 py-1 rounded-lg transition-colors ${
-                    active ? 'bg-[#f7f0dc] ring-1 ring-[#d4b872]' : 'hover:bg-[#f5f1e6]'
-                  }`}
-                >
-                  <MarketplaceBadge
-                    marketplace={store}
-                    variant="strip"
-                    isPreview={isPreviewMode}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            data-testid="store-view-all"
-            onClick={() => {
-              clearFilters();
-              document.getElementById('picks-grid')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#d4b872] bg-[#f7f0dc] hover:bg-[#f1e5c4] text-[#191917] text-xs font-semibold transition-colors"
-          >
-            <span>View all stores</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
       </section>
 
       {/* Affiliate Disclosure Note */}

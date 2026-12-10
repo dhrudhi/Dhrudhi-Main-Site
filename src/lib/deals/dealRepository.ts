@@ -18,6 +18,12 @@ import type {
   PublishedDealsQueryOptions,
 } from './dealTypes';
 import { isValidDocumentId, validatePublicDealDocument } from './dealValidation';
+import {
+  dealsCacheKey,
+  isDealsCacheDisabled,
+  readDealsCache,
+  writeDealsCache,
+} from './dealsCache';
 
 export const PUBLISHED_DEALS_COLLECTION = 'publishedDeals';
 export const DEFAULT_DEALS_PAGE_SIZE = 24;
@@ -125,6 +131,25 @@ export async function fetchPublishedDealsPage(
   const marketplace = options.marketplace?.trim() || undefined;
   const category = options.category?.trim() || undefined;
 
+  // Browser cache for the first page only (saves Firestore reads on refreshes).
+  const cacheable =
+    adapter === defaultFirestoreAdapter &&
+    (options.cursor === undefined || options.cursor === null) &&
+    !isDealsCacheDisabled();
+  const cacheKey = dealsCacheKey({ pageSize, marketplace, category });
+  if (cacheable) {
+    const hit = readDealsCache(cacheKey);
+    if (hit) {
+      return {
+        ok: true,
+        deals: hit.deals,
+        nextCursor: hit.hasMore ? hit.cursorValue : null,
+        hasMore: hit.hasMore,
+        skippedCount: hit.skippedCount,
+      };
+    }
+  }
+
   try {
     const snapshots = await adapter.queryPublishedDeals({
       limitCount: pageSize + 1,
@@ -150,6 +175,16 @@ export async function fetchPublishedDealsPage(
 
     const lastSnapshot = pageSnapshots.length > 0 ? pageSnapshots[pageSnapshots.length - 1] : null;
     const nextCursor = hasMore && lastSnapshot ? lastSnapshot.cursor : null;
+
+    if (cacheable) {
+      const lastPublishedAt = (lastSnapshot?.data as { publishedAt?: unknown } | null | undefined)?.publishedAt;
+      writeDealsCache(cacheKey, {
+        deals,
+        hasMore,
+        skippedCount,
+        cursorValue: typeof lastPublishedAt === 'string' ? lastPublishedAt : null,
+      });
+    }
 
     return {
       ok: true,

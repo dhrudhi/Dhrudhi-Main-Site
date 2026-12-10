@@ -58,6 +58,8 @@ interface MarketplaceBadgeProps {
   marketplace: string | null;
   variant?: 'card' | 'strip';
   isPreview?: boolean;
+  /** Skip the plain-text name when no logo renders (e.g. the CTA already names the store). */
+  hideTextFallback?: boolean;
   className?: string;
 }
 
@@ -65,6 +67,7 @@ export default function MarketplaceBadge({
   marketplace,
   variant = 'card',
   isPreview = false,
+  hideTextFallback = false,
   className = '',
 }: MarketplaceBadgeProps) {
   const [logoFailed, setLogoFailed] = useState(false);
@@ -88,6 +91,7 @@ export default function MarketplaceBadge({
   if (!marketplace) return null;
 
   if (!logoPath || logoFailed) {
+    if (hideTextFallback) return null;
     return (
       <span
         className={`inline-flex items-center text-xs font-semibold tracking-tight text-[#5a5b56] ${className}`}
@@ -135,8 +139,8 @@ export default function MarketplaceBadge({
 
   const heightClass =
     variant === 'strip'
-      ? 'h-[26px] w-auto max-w-[112px]'
-      : 'h-[22px] w-auto max-w-[100px]';
+      ? 'h-[20px] w-auto max-w-[96px]'
+      : 'h-[18px] w-auto max-w-[88px]';
 
   return (
     <span className={`inline-flex items-center ${className}`}>

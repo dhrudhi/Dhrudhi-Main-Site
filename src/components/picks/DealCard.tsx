@@ -93,9 +93,11 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
 
   const expiryRemaining = formatExpiryRemaining(deal.expiresAt);
   const canClaimDirectly = Boolean(deal.hasVerifiedAffiliateUrl && deal.affiliateUrl);
+  const storeName = deal.marketplace?.trim() || null;
+  const ctaLabel = storeName ? `Claim Deal on ${storeName}` : 'Claim Deal';
 
   return (
-    <article className="picks-card group h-full flex flex-col overflow-hidden">
+    <article className="picks-card group relative h-full flex flex-col overflow-hidden">
       {/* Product image or neutral placeholder */}
       <div
         className={`relative h-[116px] w-full overflow-hidden flex items-center justify-center ${
@@ -129,6 +131,16 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
             {Math.round(deal.discountPercent as number)}% OFF
           </span>
         )}
+
+        {/* Store stamp beside the product image: official logo file, or plain text when none exists */}
+        {deal.marketplace && (
+          <span
+            data-testid="deal-store-stamp"
+            className="absolute top-2 right-2 h-6 px-2 inline-flex items-center rounded-md bg-white/95 border border-[#efe6cf] shadow-xs"
+          >
+            <MarketplaceBadge marketplace={deal.marketplace} variant="card" isPreview={isPreview} />
+          </span>
+        )}
       </div>
 
       {/* Card body */}
@@ -143,18 +155,32 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
             </p>
           )}
           <h3 className="text-[13px] font-semibold text-[#191917] leading-tight line-clamp-2 min-h-[2rem]">
-            <Link
-              href={getDealDetailHref(deal.id)}
-              aria-label={`View Deal: ${deal.title}`}
-              className="hover:text-[#1b6d56] transition-colors focus:outline-none focus:underline"
-            >
-              {deal.title}
-            </Link>
+            {canClaimDirectly && deal.affiliateUrl ? (
+              // Stretched link: the ::before overlay makes the whole card the affiliate link.
+              // Nothing interactive is nested inside it; the "Details" link is a sibling above the overlay.
+              <a
+                href={deal.affiliateUrl}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                aria-label={`${ctaLabel}: ${deal.title}`}
+                className="before:content-[''] before:absolute before:inset-0 before:z-[1] hover:text-[#1b6d56] transition-colors focus:outline-none focus-visible:before:ring-2 focus-visible:before:ring-[#1b6d56] focus-visible:before:ring-inset focus-visible:before:rounded-[inherit]"
+              >
+                {deal.title}
+              </a>
+            ) : (
+              <Link
+                href={getDealDetailHref(deal.id)}
+                aria-label={`View Deal: ${deal.title}`}
+                className="hover:text-[#1b6d56] transition-colors focus:outline-none focus:underline"
+              >
+                {deal.title}
+              </Link>
+            )}
           </h3>
         </div>
 
-        {/* Price hierarchy + marketplace logo at right */}
-        {(formattedPrice || formattedMrp || deal.marketplace) && (
+        {/* Price hierarchy (store logo now sits on the image) */}
+        {(formattedPrice || formattedMrp) && (
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               {formattedPrice && (
@@ -174,12 +200,6 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
                 </span>
               )}
             </div>
-            <MarketplaceBadge
-              marketplace={deal.marketplace}
-              variant="card"
-              isPreview={isPreview}
-              className="shrink-0"
-            />
           </div>
         )}
 
@@ -248,15 +268,13 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
           )}
 
           {canClaimDirectly && deal.affiliateUrl ? (
-            <a
-              href={deal.affiliateUrl}
-              target="_blank"
-              rel="sponsored nofollow noopener"
-              className="picks-btn-ripple w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1b6d56] hover:bg-[#164f3c] text-white text-xs font-semibold tracking-wide shadow-xs"
+            <span
+              data-testid="deal-cta"
+              className="picks-cta-shimmer w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1b6d56] group-hover:bg-[#164f3c] text-white text-xs font-semibold tracking-wide shadow-xs transition-colors"
             >
-              <span>Claim Deal</span>
+              <span>{ctaLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
+            </span>
           ) : (
             <span
               data-testid="deal-link-unavailable"
@@ -271,6 +289,14 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
             {canClaimDirectly ? (
               <span data-testid="deal-disclosure" className="break-words">
                 Affiliate link - Checked {checkedText ?? 'recently'}, may change
+                <span aria-hidden="true"> · </span>
+                <Link
+                  href={getDealDetailHref(deal.id)}
+                  aria-label={`View Deal: ${deal.title}`}
+                  className="relative z-[2] underline underline-offset-2 hover:text-[#1b6d56]"
+                >
+                  Details
+                </Link>
               </span>
             ) : checkedText ? (
               <span data-testid="deal-disclosure" className="inline-flex items-center gap-1">
