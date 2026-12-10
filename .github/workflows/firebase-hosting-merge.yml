@@ -5,7 +5,20 @@ on:
     branches:
       - main
       - master
+  # Manual run: Actions tab > Production Deployment > Run workflow (rebuilds /picks from Firestore).
   workflow_dispatch:
+  # Scheduled /picks refresh: re-exports approved deals and redeploys every 3 hours (UTC :17).
+  schedule:
+    - cron: '17 */3 * * *'
+  # On-demand refresh from the collector: POST /repos/dhrudhi/Dhrudhi-Main-Site/dispatches
+  # with {"event_type": "picks-refresh"}.
+  repository_dispatch:
+    types: [picks-refresh]
+
+# Never run two production deploys at once; a newer run waits for the current one.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -20,6 +33,8 @@ env:
 
 jobs:
   security-scan:
+    # Code does not change on scheduled/dispatched refreshes, so the scan runs on pushes only.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +49,7 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     needs: security-scan
+    if: ${{ always() && (needs.security-scan.result == 'success' || needs.security-scan.result == 'skipped') }}
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node.js
@@ -60,6 +76,8 @@ jobs:
           NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
           NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
           NEXT_PUBLIC_PICKS_NOINDEX: ${{ vars.NEXT_PUBLIC_PICKS_NOINDEX || 'true' }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
       - name: Deploy to Firebase
         uses: w9jds/firebase-action@master
         with:

@@ -61,11 +61,42 @@ function walk(dir) {
   return files;
 }
 
+// Deal text from the collector (titles, offer text) is rendered into out/picks/** at build time.
+// A product title may legitimately contain e.g. "10 minutes"; the mockup-copy ban targets our own copy,
+// which picksHonestyAndBuild.test.ts already checks in src/. So a mockup token is allowed in out/picks/**
+// only when it occurs in the exported deal data itself.
+const dataText = (() => {
+  const snapshotPath = path.resolve(process.cwd(), '.picks-data', 'snapshot.json');
+  if (!fs.existsSync(snapshotPath)) return '';
+  const strings = [];
+  const collect = (v) => {
+    if (typeof v === 'string') strings.push(v.toLowerCase());
+    else if (Array.isArray(v)) v.forEach(collect);
+    else if (v && typeof v === 'object') Object.values(v).forEach(collect);
+  };
+  const snap = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
+  collect(snap.docs);
+  collect(snap.previous);
+  return strings.join('\n');
+})();
+const picksOutDir = path.join(outDir, 'picks') + path.sep;
+
 const violations = [];
 for (const file of walk(outDir)) {
   const content = fs.readFileSync(file, 'utf8');
+  const isPicksDataFile =
+    file.startsWith(picksOutDir) ||
+    path.basename(file) === '404.html' ||
+    file.startsWith(path.join(outDir, '404') + path.sep);
   for (const token of [...forbiddenMockupStrings, ...forbiddenFixtureStrings]) {
     if (content.toLowerCase().includes(token.toLowerCase())) {
+      if (
+        isPicksDataFile &&
+        forbiddenMockupStrings.includes(token) &&
+        dataText.includes(token.toLowerCase())
+      ) {
+        continue;
+      }
       violations.push(`${path.relative(process.cwd(), file)} contains "${token}"`);
     }
   }
