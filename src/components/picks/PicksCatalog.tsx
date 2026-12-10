@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
-  ArrowRight,
   BadgePercent,
   Baby,
   CookingPot,
@@ -43,23 +42,6 @@ const GROUP_ICONS: Record<DealGroup, LucideIcon> = {
 };
 
 const FEATURED_STORES = ['Amazon', 'Flipkart', 'Myntra', 'AJIO', 'FirstCry', 'Croma'] as const;
-
-const HERO_PARTICLES = [
-  { left: '8%', bottom: '10%', size: 8, delay: '0s', dur: '11s', mobile: true },
-  { left: '16%', bottom: '22%', size: 6, delay: '-2.5s', dur: '9.5s', mobile: true },
-  { left: '25%', bottom: '6%', size: 10, delay: '-4s', dur: '12s', mobile: false },
-  { left: '34%', bottom: '18%', size: 7, delay: '-1.2s', dur: '10s', mobile: true },
-  { left: '42%', bottom: '12%', size: 5, delay: '-6s', dur: '9s', mobile: false },
-  { left: '48%', bottom: '25%', size: 9, delay: '-3.1s', dur: '11.5s', mobile: false },
-  { left: '55%', bottom: '8%', size: 6, delay: '-5.4s', dur: '10.5s', mobile: true },
-  { left: '63%', bottom: '16%', size: 8, delay: '-0.8s', dur: '12.5s', mobile: false },
-  { left: '71%', bottom: '10%', size: 7, delay: '-7.2s', dur: '9.8s', mobile: true },
-  { left: '78%', bottom: '20%', size: 10, delay: '-2s', dur: '11.2s', mobile: false },
-  { left: '84%', bottom: '6%', size: 6, delay: '-4.8s', dur: '10.2s', mobile: true },
-  { left: '89%', bottom: '15%', size: 8, delay: '-6.5s', dur: '12s', mobile: false },
-  { left: '93%', bottom: '24%', size: 5, delay: '-1.8s', dur: '9.2s', mobile: false },
-  { left: '52%', bottom: '4%', size: 7, delay: '-8.1s', dur: '10.8s', mobile: false },
-] as const;
 
 function StripButton({
   icon: Icon,
@@ -106,78 +88,8 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
   const [categoryFilter, setCategoryFilter] = useState<string>('');
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const [offersOnly, setOffersOnly] = useState(false);
-  const [heroPaused, setHeroPaused] = useState(false);
   const [belowHeroVisible, setBelowHeroVisible] = useState(true);
-  const heroSectionRef = useRef<HTMLElement | null>(null);
-  const heroParallaxRef = useRef<HTMLDivElement | null>(null);
-  const glowARef = useRef<HTMLDivElement | null>(null);
-  const glowBRef = useRef<HTMLDivElement | null>(null);
   const gridSectionRef = useRef<HTMLElement | null>(null);
-
-  // Pause hero looping animations when off-screen or tab hidden; rAF pointer parallax on fine pointers
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-
-    let heroInView = true;
-    const updatePaused = () => {
-      setHeroPaused(document.hidden || !heroInView);
-    };
-    document.addEventListener('visibilitychange', updatePaused);
-
-    let io: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== 'undefined' && heroSectionRef.current) {
-      io = new IntersectionObserver(
-        (entries) => {
-          heroInView = entries[0]?.isIntersecting ?? true;
-          updatePaused();
-        },
-        { threshold: 0.05 },
-      );
-      io.observe(heroSectionRef.current);
-    }
-
-    const isFinePointer = window.matchMedia?.('(pointer: fine)').matches;
-    let rafId = 0;
-    let targetX = 0;
-    let targetY = 0;
-    const onPointerMove = (e: PointerEvent) => {
-      const el = heroSectionRef.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      targetX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
-      targetY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(() => {
-          rafId = 0;
-          if (heroParallaxRef.current) {
-            heroParallaxRef.current.style.transform = `translate3d(${(targetX * 10).toFixed(1)}px, ${(targetY * 10).toFixed(1)}px, 0)`;
-          }
-          if (glowARef.current) {
-            glowARef.current.style.transform = `translate3d(${(-targetX * 16).toFixed(1)}px, ${(-targetY * 16).toFixed(1)}px, 0)`;
-          }
-          if (glowBRef.current) {
-            glowBRef.current.style.transform = `translate3d(${(-targetX * 12).toFixed(1)}px, ${(-targetY * 12).toFixed(1)}px, 0)`;
-          }
-        });
-      }
-    };
-
-    const heroEl = heroSectionRef.current;
-    if (isFinePointer && heroEl) {
-      heroEl.addEventListener('pointermove', onPointerMove, { passive: true });
-    }
-
-    return () => {
-      document.removeEventListener('visibilitychange', updatePaused);
-      io?.disconnect();
-      if (isFinePointer && heroEl) {
-        heroEl.removeEventListener('pointermove', onPointerMove);
-      }
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   // Below-hero scroll reveal (IntersectionObserver, no scroll listeners)
   useEffect(() => {
@@ -363,139 +275,8 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
 
   return (
     <div className="w-full">
-      {/* Hero Section */}
-      <section
-        ref={heroSectionRef}
-        aria-label="Featured introduction"
-        className={`relative w-full overflow-hidden ${heroPaused ? 'picks-motion-paused' : ''}`}
-        style={{
-          background:
-            'linear-gradient(180deg, #fcfbf6 0%, #ede8dc 62%, rgba(237,232,220,0.5) 82%, #fcfbf6 100%)',
-        }}
-      >
-        {/* Radial drifting gold glows */}
-        <div
-          ref={glowARef}
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-16 left-[12%] w-[420px] h-[320px] rounded-full blur-3xl opacity-55"
-          style={{
-            background: 'radial-gradient(circle, rgba(228,194,107,0.34) 0%, transparent 70%)',
-          }}
-        >
-          <div className="picks-glow-a w-full h-full rounded-full" />
-        </div>
-        <div
-          ref={glowBRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-10 right-[8%] w-[460px] h-[340px] rounded-full blur-3xl opacity-50"
-          style={{
-            background: 'radial-gradient(circle, rgba(178,156,98,0.28) 0%, transparent 70%)',
-          }}
-        >
-          <div className="picks-glow-b w-full h-full rounded-full" />
-        </div>
-
-        {/* Static inline SVG grain overlay (~3.5% opacity) */}
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.035]"
-        >
-          <filter id="picks-hero-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#picks-hero-grain)" />
-        </svg>
-
-        {/* Upward drifting gold particles (14 desktop, 6 mobile) */}
-        <div aria-hidden="true" className="picks-particles-layer absolute inset-0 overflow-hidden">
-          {HERO_PARTICLES.map((p, idx) => (
-            <span
-              key={idx}
-              className={`picks-particle ${p.mobile ? 'block' : 'hidden md:block'}`}
-              style={{
-                left: p.left,
-                bottom: p.bottom,
-                width: `${p.size}px`,
-                height: `${p.size}px`,
-                animationDelay: p.delay,
-                animationDuration: p.dur,
-              }}
-            />
-          ))}
-        </div>
-
-        <div className="relative z-10 picks-container pt-2 pb-10 grid grid-cols-1 md:grid-cols-12 items-center gap-6">
-          <div className="md:col-span-6 space-y-2.5 min-w-0">
-            <h1
-              data-landmark="hero-headline"
-              className="picks-serif font-bold text-[34px] sm:text-[40px] md:text-[44px] leading-[1.06] tracking-[-0.02em] text-[#191917]"
-            >
-              <span className="picks-stagger-1 inline-block">
-                Deals worth{' '}
-                <em className="picks-gold-shimmer relative inline-block italic text-[#a5905b]">
-                  your money.
-                  <svg
-                    viewBox="0 0 220 14"
-                    fill="none"
-                    aria-hidden="true"
-                    className="absolute -bottom-1.5 left-0 w-full h-3 pointer-events-none"
-                  >
-                    <path
-                      d="M3 10.5C58 4.2 146 2.8 217 8.5"
-                      stroke="#b29c62"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                      className="picks-brush-path"
-                    />
-                  </svg>
-                </em>
-              </span>
-              <br />
-              <span className="picks-stagger-2 inline-block">Handpicked daily.</span>
-            </h1>
-
-            <p
-              data-landmark="hero-subtext"
-              className="picks-stagger-3 text-[15px] text-[#5a5b56] leading-relaxed max-w-md"
-            >
-              Handpicked deals from trusted Indian marketplaces. Every price shows when we last checked it.
-            </p>
-
-            <div className="picks-stagger-4 pt-2">
-              <a
-                href="#picks-grid"
-                data-landmark="hero-cta"
-                className="picks-btn-ripple picks-cta-pulse inline-flex items-center gap-2.5 px-6 h-[42px] rounded-xl bg-[#1b6d56] hover:bg-[#164f3c] text-white text-[14px] font-semibold shadow-sm"
-              >
-                <span>Explore Today&apos;s Drops</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          <div className="md:col-span-6 flex justify-center md:justify-end min-w-0">
-            <div ref={heroParallaxRef} className="relative w-full max-w-[40rem] lg:w-[125%] lg:max-w-[785px] lg:-mr-[8%] shrink-0">
-              <div className="picks-hero-float picks-hero-sweep relative overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/picks/hero-native-785.webp"
-                  srcSet="/picks/hero-native-560.webp 560w, /picks/hero-native-785.webp 785w"
-                  sizes="(max-width: 767px) 92vw, 785px"
-                  alt="Curated products including a laptop, wireless headphones, smartwatch, handbag, sunglasses, camera, and espresso maker displayed on marble and gold-rimmed pedestals"
-                  width={785}
-                  height={525}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="picks-hero-mask w-full h-auto object-contain mix-blend-multiply"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Category filter strip (replaces the static trust strip) */}
-      <section aria-label="Browse by category and store" className="picks-container -mt-6 relative z-20">
+      <section aria-label="Browse by category and store" className="picks-container pt-6 relative z-20">
         <div
           data-landmark="trust-strip"
           className="rounded-2xl border border-[#e9ddc3] shadow-xs overflow-hidden"
