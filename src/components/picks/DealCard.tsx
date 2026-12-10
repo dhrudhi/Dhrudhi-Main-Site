@@ -20,6 +20,8 @@ export interface PriceObservation {
 export type DealCardDeal = PublicDeal & {
   featured?: boolean;
   priceHistory?: PriceObservation[];
+  /** Pre-rendered deal page (/picks/deal/<slug>-<id>/), when the deal was in the build snapshot. */
+  pagePath?: string;
 };
 
 interface DealCardProps {
@@ -94,6 +96,7 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
   const expiryRemaining = formatExpiryRemaining(deal.expiresAt);
   const canClaimDirectly = Boolean(deal.hasVerifiedAffiliateUrl && deal.affiliateUrl);
   const storeName = deal.marketplace?.trim() || null;
+  const detailHref = deal.pagePath ?? getDealDetailHref(deal.id);
   const ctaLabel = storeName ? `Claim Deal on ${storeName}` : 'Claim Deal';
 
   return (
@@ -169,7 +172,8 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
               </a>
             ) : (
               <Link
-                href={getDealDetailHref(deal.id)}
+                href={detailHref}
+                prefetch={deal.pagePath ? undefined : false}
                 aria-label={`View Deal: ${deal.title}`}
                 className="hover:text-[#1b6d56] transition-colors focus:outline-none focus:underline"
               >
@@ -291,7 +295,8 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
                 Affiliate link - Checked {checkedText ?? 'recently'}, may change
                 <span aria-hidden="true"> · </span>
                 <Link
-                  href={getDealDetailHref(deal.id)}
+                  href={detailHref}
+                  prefetch={deal.pagePath ? undefined : false}
                   aria-label={`View Deal: ${deal.title}`}
                   className="relative z-[2] underline underline-offset-2 hover:text-[#1b6d56]"
                 >

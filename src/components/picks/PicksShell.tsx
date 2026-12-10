@@ -78,13 +78,14 @@ function DealAlertsBand({ channels }: { channels: DealChannel[] }) {
 
 interface PicksShellProps {
   children: React.ReactNode;
+  /** Real count and last-checked time from the build snapshot, so the header renders in static HTML. */
+  initialSummary?: PicksLiveSummary;
 }
 
-export default function PicksShell({ children }: PicksShellProps) {
-  const [summary, setSummary] = useState<PicksLiveSummary>({
-    liveCount: 0,
-    lastUpdatedAt: null,
-  });
+export default function PicksShell({ children, initialSummary }: PicksShellProps) {
+  const [summary, setSummary] = useState<PicksLiveSummary>(
+    () => initialSummary ?? { liveCount: 0, lastUpdatedAt: null },
+  );
 
   const channels = getDealChannels();
   const headerChannel = channels[0] ?? null;

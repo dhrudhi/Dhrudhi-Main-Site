@@ -1,5 +1,6 @@
 import React from 'react';
 import localFont from 'next/font/local';
+import { preconnect } from 'react-dom';
 import './picks-tokens.css';
 
 const playfairDisplay = localFont({
@@ -51,6 +52,8 @@ export default function PicksLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Deal images are served from Firebase Storage; open the connection early (helps LCP on deal pages).
+  preconnect('https://firebasestorage.googleapis.com');
   return (
     <div className={`${playfairDisplay.variable} ${inter.variable} picks-theme min-h-screen w-full max-w-full overflow-x-hidden`}>
       {children}
