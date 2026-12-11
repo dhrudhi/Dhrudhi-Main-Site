@@ -210,6 +210,9 @@ export default function PicksShell({ children, initialSummary }: PicksShellProps
               <Link href="/editorial-policy/" className="hover:text-[#1b6d56] transition-colors">
                 Editorial Policy
               </Link>
+              <Link href="/picks/how-we-verify-prices/" className="hover:text-[#1b6d56] transition-colors">
+                How we verify prices
+              </Link>
             </div>
           </div>
         </footer>

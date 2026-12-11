@@ -57,13 +57,15 @@ function makeDeal(overrides: Partial<PublicDeal> = {}): PublicDeal {
 }
 
 describe('DealCard', () => {
-  it('1. renders valid deal card with prices, discount, coupon, bank offer, and Firestore doc.id detail URL', () => {
+  it('1. renders valid deal card with prices, MRP, coupon, bank offer, and Firestore doc.id detail URL', () => {
     render(<DealCard deal={makeDeal()} />);
 
     expect(screen.getByText('Bose')).toBeInTheDocument();
     expect(screen.getByText('Bose QuietComfort Wireless Headphones')).toBeInTheDocument();
     expect(screen.getByText('Claim Deal on Amazon')).toBeInTheDocument();
-    expect(screen.getByText('33% OFF')).toBeInTheDocument();
+    // The MRP discount is not a headline claim: no "% OFF" pill and no price badge without price history.
+    expect(screen.queryByText('33% OFF')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('price-badge')).not.toBeInTheDocument();
     expect(screen.getByText(/18,490/)).toBeInTheDocument();
     expect(screen.getByText(/29,990/)).toBeInTheDocument();
     expect(screen.getByText('Coupon: BOSE1500')).toBeInTheDocument();
@@ -155,5 +157,18 @@ describe('DealCard', () => {
       />,
     );
     expect(screen.getByText('Ends 31 Dec 2026')).toBeInTheDocument();
+  });
+
+  it('shows only a price-history claim badge, never "New listing", on the card', () => {
+    const base = {
+      usualPrice: 1000, lowest30d: 900, lowest90d: 900, daysTracked: 20, observationCount: 6,
+      trackingSince: '2026-11-21T10:00:00.000Z', lastCheckedAt: '2026-12-08T10:00:00.000Z', series: [],
+    };
+    const { rerender } = render(<DealCard deal={makeDeal({ priceInsight: { ...base, badge: 'VERIFIED_DROP' } })} />);
+    expect(screen.getByTestId('price-badge')).toHaveTextContent('Verified Drop');
+    rerender(<DealCard deal={makeDeal({ priceInsight: { ...base, badge: 'LOWEST_30D' } })} />);
+    expect(screen.getByTestId('price-badge')).toHaveTextContent('Lowest in 30 days');
+    rerender(<DealCard deal={makeDeal({ priceInsight: { ...base, badge: 'NEW_LISTING' } })} />);
+    expect(screen.queryByTestId('price-badge')).not.toBeInTheDocument();
   });
 });

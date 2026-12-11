@@ -1,6 +1,9 @@
 import type {
   DealValidationResult,
   PublicDeal,
+  PricePoint,
+  PriceBadge,
+  PriceInsight,
   PublicDealImage,
   RawPublicDealDocument,
 } from './dealTypes';
@@ -235,7 +238,52 @@ export function validatePublicDealDocument(
     hasVerifiedAffiliateUrl: affiliateUrl !== null,
     hasPermittedImage,
     linkType: doc.linkType === 'affiliate' || doc.linkType === 'plain' ? doc.linkType : null,
+    priceInsight: normalizePriceInsight(doc.priceInsight),
   };
 
   return { valid: true, deal };
+}
+
+const PRICE_BADGES: readonly PriceBadge[] = ['VERIFIED_DROP', 'LOWEST_90D', 'LOWEST_30D', 'NEW_LISTING'];
+const MAX_SERIES_POINTS = 90;
+
+function positiveNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function wholeNumber(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
+}
+
+/**
+ * Validates the Collector's `priceInsight`. Anything malformed is dropped rather than guessed:
+ * an unknown badge becomes null, and NEW_LISTING never carries usual or lowest prices.
+ */
+export function normalizePriceInsight(raw: unknown): PriceInsight | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const v = raw as Record<string, unknown>;
+  const badge = PRICE_BADGES.includes(v.badge as PriceBadge) ? (v.badge as PriceBadge) : null;
+  const series: PricePoint[] = Array.isArray(v.series)
+    ? (v.series as unknown[])
+        .map((pt) => {
+          const o = (pt ?? {}) as Record<string, unknown>;
+          const p = positiveNumber(o.p);
+          return isValidIsoTimestamp(o.t) && p !== null ? { t: o.t as string, p } : null;
+        })
+        .filter((pt): pt is PricePoint => pt !== null)
+        .sort((a, b) => Date.parse(a.t) - Date.parse(b.t))
+        .slice(-MAX_SERIES_POINTS)
+    : [];
+  const newListing = badge === 'NEW_LISTING';
+  return {
+    badge,
+    usualPrice: newListing ? null : positiveNumber(v.usualPrice),
+    lowest30d: newListing ? null : positiveNumber(v.lowest30d),
+    lowest90d: newListing ? null : positiveNumber(v.lowest90d),
+    daysTracked: wholeNumber(v.daysTracked),
+    observationCount: wholeNumber(v.observationCount),
+    trackingSince: isValidIsoTimestamp(v.trackingSince) ? (v.trackingSince as string) : null,
+    lastCheckedAt: isValidIsoTimestamp(v.lastCheckedAt) ? (v.lastCheckedAt as string) : null,
+    series,
+  };
 }

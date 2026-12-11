@@ -2,6 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, Clock, CreditCard, Package, Tag } from 'lucide-react';
 import MarketplaceBadge from '@/components/picks/MarketplaceBadge';
+import PriceBadgePill from '@/components/picks/price/PriceBadgePill';
+import PriceHistoryPanel from '@/components/picks/price/PriceHistoryPanel';
 import AffiliateNote from './AffiliateNote';
 import Breadcrumbs from './Breadcrumbs';
 import JsonLd from './JsonLd';
@@ -25,6 +27,7 @@ import {
 } from '@/lib/deals/dealSeo';
 import type { DealsIndexEntry } from '@/lib/deals/picksLifecycle';
 import { toCardDeal } from '@/lib/deals/picksSnapshot';
+import { claimBadge } from '@/lib/deals/priceInsight';
 
 interface Props {
   entry: DealsIndexEntry;
@@ -49,6 +52,8 @@ export default function StaticDealPage({ entry, related }: Props) {
   const formattedPrice = formatInrPrice(price);
   const mrp = gone ? null : formatInrPrice(dealMrp(deal));
   const discount = gone ? null : dealDiscountPercent(deal);
+  // Headline claim comes only from our own price history, never from the MRP discount.
+  const badge = gone ? null : claimBadge(deal.priceInsight);
   const checkedIso = dealCheckedAt(deal);
   const showImage = deal.hasPermittedImage && deal.imageUrl !== null;
   const canClaim = !gone && Boolean(deal.hasVerifiedAffiliateUrl && deal.affiliateUrl);
@@ -101,11 +106,7 @@ export default function StaticDealPage({ entry, related }: Props) {
                 <span className="text-xs font-medium">No preview image</span>
               </div>
             )}
-            {discount !== null && (
-              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#8e723e] text-white text-[11px] font-bold uppercase">
-                {discount}% OFF
-              </span>
-            )}
+            {badge && <PriceBadgePill badge={badge} size="page" className="absolute top-3 left-3" />}
           </div>
 
           <div className="flex flex-col gap-3 min-w-0">
@@ -178,6 +179,8 @@ export default function StaticDealPage({ entry, related }: Props) {
                 {deal.offerText && <li className="text-[#5a5b56]">{deal.offerText}</li>}
               </ul>
             )}
+
+            {!gone && <PriceHistoryPanel insight={deal.priceInsight} />}
 
             <div className="mt-auto pt-3 space-y-2">
               {canClaim && deal.affiliateUrl ? (

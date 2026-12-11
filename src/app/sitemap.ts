@@ -27,6 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   });
 
+  entries.push({ url: `${base}/picks/how-we-verify-prices/`, changeFrequency: 'monthly', priority: 0.5 });
+
   for (const group of DEAL_GROUPS) {
     const live = liveInGroup(data, group);
     if (live.length < MIN_DEALS_FOR_INDEXED_LIST) continue;

@@ -43,6 +43,7 @@ export interface RawPublicDealDocument {
   publicUrl?: unknown;
   linkType?: unknown;
   finalUrl?: unknown;
+  priceInsight?: unknown;
 }
 
 /**
@@ -87,6 +88,34 @@ export interface PublicDeal {
    * affiliate tag). Older documents omit it; they only carried verified affiliate URLs.
    */
   linkType?: 'affiliate' | 'plain' | null;
+  /** Collector price history (badge, usual price, lows, chart points). Null when nothing is recorded. */
+  priceInsight?: PriceInsight | null;
+}
+
+/** Badges the Collector's price-history rules can award (backend/services/price_history/rules.py). */
+export type PriceBadge = 'VERIFIED_DROP' | 'LOWEST_90D' | 'LOWEST_30D' | 'NEW_LISTING';
+
+export interface PricePoint {
+  /** ISO timestamp the price was seen. */
+  t: string;
+  /** Price in INR. */
+  p: number;
+}
+
+/**
+ * Price history summary written by the Collector. Every claim in it comes from recorded prices;
+ * the site never computes a badge itself. NEW_LISTING always comes with null usual/lowest prices.
+ */
+export interface PriceInsight {
+  badge: PriceBadge | null;
+  usualPrice: number | null;
+  lowest30d: number | null;
+  lowest90d: number | null;
+  daysTracked: number;
+  observationCount: number;
+  trackingSince: string | null;
+  lastCheckedAt: string | null;
+  series: PricePoint[];
 }
 
 export type DealRejectionReason =

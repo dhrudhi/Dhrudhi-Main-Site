@@ -11,6 +11,8 @@ import {
   getDisplayPrice,
 } from '@/lib/deals/dealFormatters';
 import MarketplaceBadge from './MarketplaceBadge';
+import PriceBadgePill from './price/PriceBadgePill';
+import { claimBadge } from '@/lib/deals/priceInsight';
 
 export interface PriceObservation {
   price: number;
@@ -77,10 +79,9 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
       ? formatInrPrice(deal.mrpPrice)
       : null;
 
-  const showDiscount =
-    typeof deal.discountPercent === 'number' &&
-    Number.isFinite(deal.discountPercent) &&
-    deal.discountPercent > 0;
+  // The headline badge comes only from our own price history (Verified Drop / lowest in N days),
+  // never from the store's MRP discount.
+  const priceBadge = claimBadge(deal.priceInsight);
 
   const checkedText = formatCheckedTimestamp(deal.sourceUpdatedAt ?? deal.publishedAt);
   const showImage = deal.hasPermittedImage && deal.imageUrl !== null && !imageFailed;
@@ -126,14 +127,7 @@ export default function DealCard({ deal, isPreview = false }: DealCardProps) {
           </div>
         )}
 
-        {showDiscount && (
-          <span
-            data-testid="deal-badge"
-            className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#8e723e] text-white text-[10px] font-bold tracking-wide uppercase shadow-xs"
-          >
-            {Math.round(deal.discountPercent as number)}% OFF
-          </span>
-        )}
+        {priceBadge && <PriceBadgePill badge={priceBadge} className="absolute top-2 left-2" />}
 
         {/* Store stamp beside the product image: official logo file, or plain text when none exists */}
         {deal.marketplace && (

@@ -8,6 +8,9 @@ import { fetchPublishedDealById } from '@/lib/deals/dealRepository';
 import { formatCheckedTimestamp, formatInrPrice, getDisplayPrice } from '@/lib/deals/dealFormatters';
 import type { PublicDeal } from '@/lib/deals/dealTypes';
 import MarketplaceBadge from './MarketplaceBadge';
+import PriceBadgePill from './price/PriceBadgePill';
+import PriceHistoryPanel from './price/PriceHistoryPanel';
+import { claimBadge } from '@/lib/deals/priceInsight';
 
 type DetailState =
   | { kind: 'loading' }
@@ -110,7 +113,7 @@ function DealBody({ deal }: { deal: PublicDeal }) {
   const formattedPrice = formatInrPrice(price);
   const formattedMrp =
     deal.mrpPrice !== null && price !== null && deal.mrpPrice > price ? formatInrPrice(deal.mrpPrice) : null;
-  const showDiscount = typeof deal.discountPercent === 'number' && deal.discountPercent > 0;
+  const priceBadge = claimBadge(deal.priceInsight);
   const checked = formatCheckedTimestamp(deal.sourceUpdatedAt ?? deal.publishedAt);
   const showImage = deal.hasPermittedImage && deal.imageUrl !== null && !imageFailed;
   const canClaim = Boolean(deal.hasVerifiedAffiliateUrl && deal.affiliateUrl);
@@ -132,11 +135,7 @@ function DealBody({ deal }: { deal: PublicDeal }) {
             <span className="text-xs font-medium">No preview image</span>
           </div>
         )}
-        {showDiscount && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#8e723e] text-white text-[11px] font-bold uppercase">
-            {Math.round(deal.discountPercent as number)}% OFF
-          </span>
-        )}
+        {priceBadge && <PriceBadgePill badge={priceBadge} size="page" className="absolute top-3 left-3" />}
       </div>
 
       <div className="flex flex-col gap-3 min-w-0">
@@ -170,6 +169,8 @@ function DealBody({ deal }: { deal: PublicDeal }) {
             {deal.offerText && <li className="text-[#5a5b56]">{deal.offerText}</li>}
           </ul>
         )}
+
+        <PriceHistoryPanel insight={deal.priceInsight} />
 
         <div className="mt-auto pt-3 space-y-2">
           {canClaim && deal.affiliateUrl ? (
