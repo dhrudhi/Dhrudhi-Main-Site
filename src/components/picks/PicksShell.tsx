@@ -2,7 +2,8 @@
 
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Leaf, Zap, MessageCircle, Send } from 'lucide-react';
+import { Leaf, Zap } from 'lucide-react';
+import { SiTelegram, SiWhatsapp } from 'react-icons/si';
 import { getDealChannels, type DealChannel } from '@/lib/deals/dealChannels';
 import { formatCheckedTimestamp } from '@/lib/deals/dealFormatters';
 import { isAmazonTagRendered } from './MarketplaceBadge';
@@ -26,9 +27,10 @@ export function usePicksSummary(): PicksSummaryContextValue | null {
 
 function ChannelIcon({ id, className }: { id: DealChannel['id']; className?: string }) {
   return id === 'telegram' ? (
-    <Send className={className} aria-hidden="true" />
+    <SiTelegram className={className} aria-hidden="true" />
   ) : (
-    <MessageCircle className={className} aria-hidden="true" />
+    // Official WhatsApp glyph (Simple Icons), white on WhatsApp green per brand guidance.
+    <SiWhatsapp className={className} aria-hidden="true" />
   );
 }
 
@@ -157,8 +159,9 @@ export default function PicksShell({ children }: PicksShellProps) {
                   className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full border text-white text-xs font-semibold shadow-xs transition-all hover:-translate-y-0.5 ${CHANNEL_BUTTON_CLASS[headerChannel.id]}`}
                 >
                   <ChannelIcon id={headerChannel.id} className="w-3.5 h-3.5" />
-                  <span>Join</span>
-                  <span className="hidden sm:inline">deal alerts</span>
+                  <span>
+                    Join<span className="hidden sm:inline"> deal alerts</span>
+                  </span>
                 </a>
               )}
             </nav>
