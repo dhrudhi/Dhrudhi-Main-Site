@@ -1,13 +1,13 @@
 /**
  * Deal-alert channels shown on /picks (header button + "Join our deal alerts" band).
  *
- * The WhatsApp channel is public, so its URL lives here as the default.
- * Telegram has no channel yet: leave TELEGRAM_CHANNEL_URL empty and it stays hidden.
+ * Both channels are public, so their URLs live here as the defaults.
+ * Set either constant to '' to hide that channel's button.
  * Either can be overridden at build time with NEXT_PUBLIC_WHATSAPP_CHANNEL_URL /
  * NEXT_PUBLIC_TELEGRAM_CHANNEL_URL.
  */
 export const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029VbEPBCjEAKWGhkTNQL0n';
-export const TELEGRAM_CHANNEL_URL = '';
+export const TELEGRAM_CHANNEL_URL = 'https://t.me/dhrudhideals';
 
 export type DealChannelId = 'whatsapp' | 'telegram';
 
