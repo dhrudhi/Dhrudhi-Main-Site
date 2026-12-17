@@ -52,3 +52,6 @@ firebase-debug.log
 # service-account keys must never be committed
 dhrudhi-labs-website-*.json
 *-firebase-adminsdk-*.json
+
+# build-time /picks data export (scripts/picks/fetch-deals.mjs)
+.picks-data/

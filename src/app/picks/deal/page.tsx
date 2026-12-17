@@ -3,7 +3,7 @@ import PicksShell from '@/components/picks/PicksShell';
 import PicksDealDetail from '@/components/picks/PicksDealDetail';
 import { PICKS_PREVIEW_FIXTURES } from '@/lib/deals/picksFixtures';
 
-// Deal pages are per-deal and client-loaded, so they are never indexed.
+// Legacy ?id= links: client-loaded and never indexed. Pre-rendered deals redirect to /picks/deal/<slug>-<id>/.
 export const metadata: Metadata = {
   title: 'Deal details | Dhrudhi Picks',
   robots: { index: false, follow: false },

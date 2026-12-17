@@ -234,6 +234,7 @@ export function validatePublicDealDocument(
     publicUrl: asNonEmptyString(doc.publicUrl) ?? `/picks/deal?id=${encodeURIComponent(docId)}`,
     hasVerifiedAffiliateUrl: affiliateUrl !== null,
     hasPermittedImage,
+    linkType: doc.linkType === 'affiliate' || doc.linkType === 'plain' ? doc.linkType : null,
   };
 
   return { valid: true, deal };

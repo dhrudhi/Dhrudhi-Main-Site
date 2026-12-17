@@ -20,6 +20,8 @@ const timestampFormatter = new Intl.DateTimeFormat('en-IN', {
   hour: 'numeric',
   minute: '2-digit',
   hour12: true,
+  // Fixed zone so build-time HTML and the browser render the same text (no hydration drift).
+  timeZone: 'Asia/Kolkata',
 });
 
 export function formatInrPrice(amount: number | null | undefined): string | null {

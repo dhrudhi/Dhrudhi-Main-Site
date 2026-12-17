@@ -18,9 +18,8 @@ import {
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
-import { DEFAULT_DEALS_PAGE_SIZE, type DealFirestoreAdapter } from '@/lib/deals/dealRepository';
+import type { DealFirestoreAdapter } from '@/lib/deals/dealRepository';
 import { DEAL_GROUPS, groupForCategory, type DealGroup } from '@/lib/deals/dealGroups';
-import { loadDealsBatch, mergeDealsWithoutDuplicates } from '@/lib/deals/dealPagination';
 import DealCard, { type DealCardDeal } from './DealCard';
 import MarketplaceBadge from './MarketplaceBadge';
 import { usePicksSummary } from './PicksShell';
@@ -30,6 +29,11 @@ type CatalogStatus = 'loading' | 'ready' | 'unconfigured' | 'error';
 interface PicksCatalogProps {
   adapter?: DealFirestoreAdapter;
   previewDeals?: DealCardDeal[];
+  /**
+   * Deals exported at build time (newest first). When given, the grid is rendered into the static
+   * HTML and every filter runs on this list in the browser, with no Firestore reads.
+   */
+  initialDeals?: DealCardDeal[];
 }
 
 const GROUP_ICONS: Record<DealGroup, LucideIcon> = {
@@ -40,6 +44,12 @@ const GROUP_ICONS: Record<DealGroup, LucideIcon> = {
   Kids: Baby,
   More: ShoppingBag,
 };
+
+/** Same as DEFAULT_DEALS_PAGE_SIZE in dealRepository (not imported, to keep Firebase out of this bundle). */
+const DEFAULT_DEALS_PAGE_SIZE = 24;
+
+/** Firestore paging is loaded only when deals are fetched in the browser (not for the pre-rendered list). */
+const loadPagination = () => import('@/lib/deals/dealPagination');
 
 const FEATURED_STORES = ['Amazon', 'Flipkart', 'Myntra', 'AJIO', 'FirstCry', 'Croma'] as const;
 
@@ -71,13 +81,15 @@ function StripButton({
   );
 }
 
-export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProps = {}) {
+export default function PicksCatalog({ adapter, previewDeals, initialDeals }: PicksCatalogProps = {}) {
   const summaryCtx = usePicksSummary();
   const setSummary = summaryCtx?.setSummary;
   const isPreviewMode = Boolean(previewDeals && previewDeals.length > 0);
+  const isSnapshotMode = Boolean(initialDeals) && !isPreviewMode && !adapter;
 
-  const [deals, setDeals] = useState<DealCardDeal[]>([]);
-  const [status, setStatus] = useState<CatalogStatus>('loading');
+  const [deals, setDeals] = useState<DealCardDeal[]>(() => (isSnapshotMode && initialDeals ? initialDeals : []));
+  const [status, setStatus] = useState<CatalogStatus>(isSnapshotMode ? 'ready' : 'loading');
+  const [visibleCount, setVisibleCount] = useState(DEFAULT_DEALS_PAGE_SIZE);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [nextCursor, setNextCursor] = useState<unknown | null>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -116,7 +128,13 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
     return () => io.disconnect();
   }, []);
 
-  const [knownMarketplaces, setKnownMarketplaces] = useState<string[]>([]);
+  const [knownMarketplaces, setKnownMarketplaces] = useState<string[]>(() =>
+    isSnapshotMode && initialDeals
+      ? Array.from(new Set(initialDeals.map((d) => d.marketplace).filter((m): m is string => Boolean(m)))).sort(
+          (a, b) => a.localeCompare(b),
+        )
+      : [],
+  );
 
   const recordFacetOptions = useCallback((loaded: DealCardDeal[]) => {
     setKnownMarketplaces((prev) => {
@@ -129,6 +147,11 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
   }, []);
 
   const fetchInitial = useCallback(async () => {
+    if (isSnapshotMode) {
+      // Build-time snapshot: everything is already in the page; filters run locally.
+      setVisibleCount(DEFAULT_DEALS_PAGE_SIZE);
+      return;
+    }
     if (previewDeals && previewDeals.length > 0 && !adapter) {
       const previewState =
         typeof window !== 'undefined'
@@ -166,6 +189,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
     setErrorMessage(null);
     setLoadMoreError(null);
 
+    const { loadDealsBatch } = await loadPagination();
     const res = await loadDealsBatch(
       {
         pageSize: DEFAULT_DEALS_PAGE_SIZE,
@@ -188,7 +212,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
     setHasMore(res.hasMore);
     recordFacetOptions(res.deals);
     setStatus('ready');
-  }, [marketplaceFilter, recordFacetOptions, adapter, previewDeals, categoryFilter]);
+  }, [marketplaceFilter, recordFacetOptions, adapter, previewDeals, categoryFilter, isSnapshotMode]);
 
   useEffect(() => {
     void fetchInitial();
@@ -212,12 +236,17 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
   }, [deals, setSummary]);
 
   const handleLoadMore = async () => {
+    if (isSnapshotMode) {
+      setVisibleCount((n) => n + DEFAULT_DEALS_PAGE_SIZE);
+      return;
+    }
     if (!hasMore || loadingMore || nextCursor === null) {
       return;
     }
     setLoadingMore(true);
     setLoadMoreError(null);
 
+    const { loadDealsBatch, mergeDealsWithoutDuplicates } = await loadPagination();
     const res = await loadDealsBatch(
       {
         pageSize: DEFAULT_DEALS_PAGE_SIZE,
@@ -262,16 +291,23 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
     [deals],
   );
 
-  const visibleDeals = useMemo(
+  const filteredDeals = useMemo(
     () =>
       deals.filter((d) => {
+        if (isSnapshotMode && marketplaceFilter && d.marketplace !== marketplaceFilter) return false;
         if (categoryFilter && groupForCategory(d.category) !== categoryFilter) return false;
         if (featuredOnly && !d.featured) return false;
         if (offersOnly && !d.couponCode && !d.bankOfferText) return false;
         return true;
       }),
-    [deals, featuredOnly, offersOnly, categoryFilter],
+    [deals, featuredOnly, offersOnly, categoryFilter, marketplaceFilter, isSnapshotMode],
   );
+
+  const visibleDeals = useMemo(
+    () => (isSnapshotMode ? filteredDeals.slice(0, visibleCount) : filteredDeals),
+    [filteredDeals, isSnapshotMode, visibleCount],
+  );
+  const showLoadMore = isSnapshotMode ? filteredDeals.length > visibleCount : hasMore;
 
   return (
     <div className="w-full">
@@ -590,7 +626,7 @@ export default function PicksCatalog({ adapter, previewDeals }: PicksCatalogProp
               </div>
             )}
 
-            {hasMore && (
+            {showLoadMore && (
               <div className="flex justify-center">
                 <button
                   type="button"

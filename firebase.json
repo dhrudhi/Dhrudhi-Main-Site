@@ -52,11 +52,29 @@
         ]
       },
       {
+        "regex": "^/picks(/.*)?/$|^/picks/.*\\.(html|json|rss|txt)$",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "/",
         "headers": [
           {
             "key": "Cache-Control",
             "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/picks/deals.rss",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/rss+xml; charset=utf-8"
           }
         ]
       }

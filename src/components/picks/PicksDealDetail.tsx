@@ -22,6 +22,18 @@ const MISSING_COPY: Record<string, string> = {
   invalid: 'This deal link is not valid.',
 };
 
+async function lookupPrerenderedPath(id: string): Promise<string | null> {
+  try {
+    const res = await fetch('/picks/deal-paths.json', { cache: 'no-cache' });
+    if (!res.ok) return null;
+    const map = (await res.json()) as Record<string, unknown>;
+    const path = map[id];
+    return typeof path === 'string' && path.startsWith('/picks/deal/') ? path : null;
+  } catch {
+    return null;
+  }
+}
+
 function DealDetailInner({ previewDeals }: { previewDeals?: PublicDeal[] }) {
   const id = useSearchParams().get('id') ?? '';
   const [state, setState] = useState<DetailState>({ kind: 'loading' });
@@ -36,6 +48,13 @@ function DealDetailInner({ previewDeals }: { previewDeals?: PublicDeal[] }) {
       if (previewDeals) {
         const hit = previewDeals.find((d) => d.id === id);
         setState(hit ? { kind: 'found', deal: hit } : { kind: 'missing', message: MISSING_COPY.not_found });
+        return;
+      }
+      // Old /picks/deal/?id=<doc id> links (WhatsApp posts) move to the pre-rendered page when one exists.
+      const pagePath = await lookupPrerenderedPath(id);
+      if (cancelled) return;
+      if (pagePath) {
+        window.location.replace(pagePath);
         return;
       }
       const res = await fetchPublishedDealById(id);

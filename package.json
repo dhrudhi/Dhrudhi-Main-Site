@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "node scripts/check-prod-env.mjs && next build --turbopack && node scripts/verify-prod-out.mjs",
+    "build": "node scripts/check-prod-env.mjs && node scripts/picks/fetch-deals.mjs && next build --turbopack && node scripts/verify-prod-out.mjs && node scripts/picks/verify-seo.mjs",
     "assets:prepare": "node scripts/prepare-assets.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:rules": "vitest run --config vitest.rules.config.ts"
+    "test:rules": "vitest run --config vitest.rules.config.ts",
+    "picks:fetch": "node scripts/picks/fetch-deals.mjs",
+    "picks:verify": "node scripts/picks/verify-seo.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

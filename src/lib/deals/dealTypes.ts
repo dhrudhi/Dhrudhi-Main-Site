@@ -41,6 +41,8 @@ export interface RawPublicDealDocument {
   status?: unknown;
   updatedAt?: unknown;
   publicUrl?: unknown;
+  linkType?: unknown;
+  finalUrl?: unknown;
 }
 
 /**
@@ -80,6 +82,11 @@ export interface PublicDeal {
   publicUrl: string;
   hasVerifiedAffiliateUrl: boolean;
   hasPermittedImage: boolean;
+  /**
+   * Collector link type: 'affiliate' (tagged link) or 'plain' (store link without an
+   * affiliate tag). Older documents omit it; they only carried verified affiliate URLs.
+   */
+  linkType?: 'affiliate' | 'plain' | null;
 }
 
 export type DealRejectionReason =

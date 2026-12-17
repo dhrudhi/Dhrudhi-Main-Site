@@ -13,7 +13,7 @@ permissions:
 
 env:
   NODE_VERSION: '22'
-  JAVA_VERSION: '21'
+  JAVA_VERSION: '25'
   DEMO_PROJECT_ID: 'demo-dhrudhi-picks-rules'
 
 jobs:
